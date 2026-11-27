@@ -102,6 +102,7 @@ export const Render = ({
 					--kudos-font-heading: ${fonts?.header ?? 'cabinbold, sans-serif'} ;
 					--kudos-font-body: ${fonts?.body ?? 'montserratregular, sans-serif'};
 					--kudos-theme-primary: ${themeColor};
+					--kudos-theme-primary-dark: color-mix(in srgb, var(--kudos-theme-primary), black 15%);
 				}`}
 			</style>
 

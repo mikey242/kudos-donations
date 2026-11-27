@@ -139,6 +139,7 @@ For general information on how to use shortcodes, please visit [this page](https
 * Theme styles such as letter-spacing or text alignment no longer change how the donation form looks
 * If the donation form's stylesheet fails to load, the form now still shows (unstyled) instead of an empty space, and the browser console says which file failed
 * Fix pages with a donation form scrolling sideways or losing sticky headers on some themes, and the page jumping sideways when the donation modal opens
+* The donation modal's close button now changes colour on hover
 * Update Stripe PHP library to 23.1.0
 
 = 4.4.0 =
