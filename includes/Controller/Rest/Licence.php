@@ -39,7 +39,19 @@ class Licence extends BaseRestController {
 				'callback'            => [ $this, 'install_addon' ],
 				'permission_callback' => [ $this, 'is_licence_active_and_admin' ],
 			],
+			'/refresh'       => [
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'refresh_status' ],
+				'permission_callback' => [ $this, 'can_manage_options' ],
+			],
 		];
+	}
+
+	/**
+	 * Checks the licence with the licence server and updates the stored status.
+	 */
+	public function refresh_status(): WP_REST_Response {
+		return new WP_REST_Response( [ 'changed' => $this->licence_service->refresh_status() ], 200 );
 	}
 
 	/**

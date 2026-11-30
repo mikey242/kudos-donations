@@ -13,18 +13,22 @@ namespace IseardMedia\Kudos\Service;
 
 use IseardMedia\Kudos\Container\AbstractRegistrable;
 use IseardMedia\Kudos\Container\HasSettingsInterface;
+use IseardMedia\Kudos\Container\PluginUninstallAware;
 use IseardMedia\Kudos\Enum\FieldType;
 use IseardMedia\Kudos\Helper\Localization;
 use stdClass;
 use WP_Error;
 
-class LicenceService extends AbstractRegistrable implements HasSettingsInterface {
+class LicenceService extends AbstractRegistrable implements HasSettingsInterface, PluginUninstallAware {
 
 	public const SETTING_KUDOS_LICENCE_KEY = '_kudos_licence_key';
 	public const SETTING_LICENCE_STATUS    = '_kudos_licence_status';
 	public const STATUS_ACTIVE             = 'active';
 	public const STATUS_EXPIRED            = 'expired';
 	public const STATUS_NOT_SET            = 'not-set';
+	public const CRON_HOOK                 = 'kudos_refresh_licence_status';
+	private const REVOKED_STATUSES         = [ 'not_found', 'inactive', 'not_activated' ];
+
 	private string $base_domain;
 	private string $base_path;
 	private string $base_url;
@@ -44,6 +48,65 @@ class LicenceService extends AbstractRegistrable implements HasSettingsInterface
 	public function register(): void {
 		Localization::add_global( 'isAddonInstalled', apply_filters( 'kudos_is_addon_installed', false ) );
 		add_filter( 'pre_update_option_' . self::SETTING_KUDOS_LICENCE_KEY, [ $this, 'handle_key_update' ], 10, 2 );
+		add_action(
+			self::CRON_HOOK,
+			function (): void {
+				$this->refresh_status();
+			}
+		);
+
+		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
+			wp_schedule_event( time(), 'daily', self::CRON_HOOK );
+		}
+	}
+
+	/**
+	 * Updates the stored licence status from the licence server, so renewals, expiry
+	 * changes and revocations made on the server reach the site.
+	 *
+	 * @return bool True if the stored status changed.
+	 */
+	public function refresh_status(): bool {
+		$licence_key = (string) get_option( self::SETTING_KUDOS_LICENCE_KEY, '' );
+		if ( '' === $licence_key ) {
+			return false;
+		}
+
+		$remote = $this->fetch_info( $licence_key );
+		if ( null === $remote ) {
+			return false;
+		}
+
+		$licence_status = (string) ( $remote->licence_status ?? '' );
+		$stored         = (array) get_option( self::SETTING_LICENCE_STATUS, [] );
+
+		if ( \in_array( $licence_status, self::REVOKED_STATUSES, true ) ) {
+			$new = [];
+		} elseif ( \in_array( $licence_status, [ 'active', 'expired' ], true ) ) {
+			$new = [
+				'valid'      => true,
+				// Null means the licence doesn't expire.
+				'expires_at' => (string) ( $remote->expires_at ?? '' ),
+			];
+		} else {
+			$this->logger->warning( 'Licence status check gave no usable answer.', [ 'licence_status' => $licence_status ] );
+			return false;
+		}
+
+		if ( $new === $stored ) {
+			return false;
+		}
+
+		update_option( self::SETTING_LICENCE_STATUS, $new );
+		$this->logger->info(
+			'Licence status updated from the licence server.',
+			[
+				'licence_status' => $licence_status,
+				'expires_at'     => $new['expires_at'] ?? '',
+			]
+		);
+
+		return true;
 	}
 
 	/**
@@ -101,34 +164,11 @@ class LicenceService extends AbstractRegistrable implements HasSettingsInterface
 	 */
 	public function maybe_install_addon( string $licence_key ) {
 		$this->logger->info( 'Licence valid, attempting to install add-on' );
-		$url = add_query_arg(
-			[
-				'licence_key' => $licence_key,
-				'domain'      => self::get_site_domain(),
-			],
-			rtrim( $this->base_url, '/' ) . '/info'
-		);
+		$remote = $this->fetch_info( $licence_key );
 
-		$response = wp_remote_get(
-			$url,
-			[
-				'timeout' => 10,
-				'headers' => [ 'Accept' => 'application/json' ],
-			]
-		);
-
-		$this->logger->debug( 'Response from add-on server info route', [ 'response' => $response ] );
-
-		if (
-			is_wp_error( $response )
-			|| 200 !== wp_remote_retrieve_response_code( $response )
-			|| empty( wp_remote_retrieve_body( $response ) )
-		) {
-			$this->logger->error( 'Error fetching add-on info.', [ 'response' => $response ] );
+		if ( null === $remote ) {
 			return new WP_Error( 'kudos_addon_info', __( 'Could not reach the licence server. Please try again later.', 'kudos-donations' ) );
 		}
-
-		$remote = json_decode( wp_remote_retrieve_body( $response ) );
 
 		if ( empty( $remote->download_url ) || empty( $remote->slug ) ) {
 			$licence_status = (string) ( $remote->licence_status ?? '' );
@@ -178,6 +218,39 @@ class LicenceService extends AbstractRegistrable implements HasSettingsInterface
 			]
 		);
 		return new WP_Error( 'kudos_addon_install', __( 'Failed to install add-on. Please check the logs for details.', 'kudos-donations' ) );
+	}
+
+	/**
+	 * Fetches /info from the licence server for this site. Failures are logged.
+	 *
+	 * @param string $licence_key The licence key.
+	 * @return stdClass|null The decoded response, or null on failure.
+	 */
+	private function fetch_info( string $licence_key ): ?stdClass {
+		$url = add_query_arg(
+			[
+				'licence_key' => $licence_key,
+				'domain'      => self::get_site_domain(),
+			],
+			rtrim( $this->base_url, '/' ) . '/info'
+		);
+
+		$response = wp_remote_get(
+			$url,
+			[
+				'timeout' => 10,
+				'headers' => [ 'Accept' => 'application/json' ],
+			]
+		);
+
+		$remote = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ) );
+
+		if ( 200 !== wp_remote_retrieve_response_code( $response ) || ! $remote instanceof stdClass ) {
+			$this->logger->error( 'Error fetching info from the licence server.', [ 'response' => $response ] );
+			return null;
+		}
+
+		return $remote;
 	}
 
 	/**
@@ -294,6 +367,13 @@ class LicenceService extends AbstractRegistrable implements HasSettingsInterface
 	 */
 	public static function is_active(): bool {
 		return self::STATUS_ACTIVE === self::get_status();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function on_plugin_uninstall(): void {
+		wp_clear_scheduled_hook( self::CRON_HOOK );
 	}
 
 	/**

@@ -2,7 +2,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { dateI18n, getSettings as getDateSettings } from '@wordpress/date';
 import type { AdminTab } from '../../AdminTabPanel';
 import React from 'react';
-import { useState } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { useSettingsContext } from '../../../contexts';
 import { useDispatch } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
@@ -122,7 +122,8 @@ const AddonPanel = () => {
 };
 
 const LicenceKeyPanel = () => {
-	const { updateSetting, settings } = useSettingsContext<AllSettings>();
+	const { updateSetting, fetchSettings, settings } =
+		useSettingsContext<AllSettings>();
 	const { createSuccessNotice, createErrorNotice } =
 		useDispatch(noticesStore);
 	const {
@@ -133,6 +134,24 @@ const LicenceKeyPanel = () => {
 	const [activating, setActivating] = useState(false);
 
 	const isSet = !!licenceKey;
+
+	// Picks up renewals and server-side changes without waiting for the daily check.
+	useEffect(() => {
+		if (!isSet) {
+			return;
+		}
+		apiFetch<{ changed: boolean }>({
+			path: '/kudos/v1/licence/refresh',
+			method: 'POST',
+		})
+			.then((response) => {
+				if (response.changed) {
+					void fetchSettings();
+				}
+			})
+			.catch(() => {});
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
 
 	const handleActivate = async () => {
 		setActivating(true);
