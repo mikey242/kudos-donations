@@ -452,16 +452,16 @@
         },
         {
             "name": "mollie/mollie-api-php",
-            "version": "v3.16.0",
+            "version": "v3.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mollie/mollie-api-php.git",
-                "reference": "a0dfd149d3e33c92bba906c27ca9cc98da91136d"
+                "reference": "60405ba918c35d484116e206bf6f8cda3ce29c01"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mollie/mollie-api-php/zipball/a0dfd149d3e33c92bba906c27ca9cc98da91136d",
-                "reference": "a0dfd149d3e33c92bba906c27ca9cc98da91136d",
+                "url": "https://api.github.com/repos/mollie/mollie-api-php/zipball/60405ba918c35d484116e206bf6f8cda3ce29c01",
+                "reference": "60405ba918c35d484116e206bf6f8cda3ce29c01",
                 "shasum": ""
             },
             "require": {
@@ -542,10 +542,10 @@
             ],
             "support": {
                 "issues": "https://github.com/mollie/mollie-api-php/issues",
-                "source": "https://github.com/mollie/mollie-api-php/tree/v3.16.0"
+                "source": "https://github.com/mollie/mollie-api-php/tree/v3.17.0"
             },
-            "time": "2026-11-04T19:48:14+00:00",
-            "published-time": "2026-11-04T19:49:41+00:00"
+            "time": "2026-11-23T08:53:14+00:00",
+            "published-time": "2026-11-23T08:54:33+00:00"
         },
         {
             "name": "monolog/monolog",
