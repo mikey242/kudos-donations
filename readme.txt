@@ -140,6 +140,7 @@ For general information on how to use shortcodes, please visit [this page](https
 * If the donation form's stylesheet fails to load, the form now still shows (unstyled) instead of an empty space, and the browser console says which file failed
 * Fix pages with a donation form scrolling sideways or losing sticky headers on some themes, and the page jumping sideways when the donation modal opens
 * The donation modal's close button now changes colour on hover
+* New donations, donors, campaigns and subscriptions are now stored with their creation time in UTC, whatever the database server's timezone. Their dates in the admin, on receipts and in emails are shown in the site's timezone, so a donation just after midnight no longer shows the previous day. Earlier records keep the time the database server recorded
 * Update Stripe PHP library to 23.1.0
 
 = 4.4.0 =

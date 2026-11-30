@@ -228,6 +228,10 @@ const RowActions = <T extends BaseEntity>({
 	</Flex>
 );
 
+// created_at is stored in UTC without saying so; read as such, dateI18n shows it in site time.
+const fromUtc = (datetime: string): Date =>
+	new Date(`${datetime.replace(' ', 'T')}Z`);
+
 /** Shared "Created" column, sortable by `created_at`. */
 export const createdAtColumn = <T extends BaseEntity>(): Column<T> => ({
 	key: 'created_at',
@@ -237,11 +241,11 @@ export const createdAtColumn = <T extends BaseEntity>(): Column<T> => ({
 	align: 'right',
 	render: (item) => (
 		<time
-			dateTime={item.created_at}
-			title={dateI18n('d-m-Y H:i:s', item.created_at)}
+			dateTime={fromUtc(item.created_at).toISOString()}
+			title={dateI18n('d-m-Y H:i:s', fromUtc(item.created_at))}
 			style={{ fontStyle: 'italic' }}
 		>
-			{dateI18n('d-m-Y', item.created_at)}
+			{dateI18n('d-m-Y', fromUtc(item.created_at))}
 		</time>
 	),
 });

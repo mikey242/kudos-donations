@@ -374,6 +374,30 @@ class BaseRepositoryTest extends BaseTestCase {
 	}
 
 	/**
+	 * created_at is in UTC whatever the database server's timezone, unless one is given.
+	 */
+	public function test_insert_sets_created_at_in_utc(): void {
+		global $wpdb;
+		$time_zone = $wpdb->get_var( 'SELECT @@session.time_zone' );
+		// A database in another timezone, which the column's CURRENT_TIMESTAMP default would use.
+		$wpdb->query( "SET time_zone = '+05:00'" );
+
+		try {
+			$before = time();
+			$id     = $this->repository->insert( new DonorEntity( [ 'email' => 'utc@example.com' ] ) );
+			$stored = strtotime( $this->repository->get( $id )->created_at . ' UTC' );
+
+			$this->assertGreaterThanOrEqual( $before, $stored );
+			$this->assertLessThanOrEqual( time(), $stored );
+		} finally {
+			$wpdb->query( $wpdb->prepare( 'SET time_zone = %s', $time_zone ) );
+		}
+
+		$id = $this->repository->insert( new DonorEntity( [ 'email' => 'given@example.com', 'created_at' => '2020-01-02 03:04:05' ] ) );
+		$this->assertSame( '2020-01-02 03:04:05', $this->repository->get( $id )->created_at );
+	}
+
+	/**
 	 * Writes fire `kudos_{entity}_saved` / `kudos_{entity}_deleted`, named after the entity class.
 	 */
 	public function test_writes_fire_entity_named_actions(): void {

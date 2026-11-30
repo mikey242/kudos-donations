@@ -121,6 +121,10 @@ abstract class BaseRepository implements RepositoryInterface, RepositoryAwareInt
 	public function insert( BaseEntity $entity ) {
 		$data = $this->schema->sanitize_data_from_schema( $entity->to_array() );
 
+		if ( empty( $data['created_at'] ) ) {
+			$data['created_at'] = current_time( 'mysql', true );
+		}
+
 		$success = $this->wpdb->insert( $this->table, $data );
 
 		if ( false === $success ) {

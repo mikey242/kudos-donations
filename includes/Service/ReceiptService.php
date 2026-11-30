@@ -122,7 +122,7 @@ class ReceiptService extends AbstractRegistrable implements HasSettingsInterface
 			'vendor'          => $transaction->vendor,
 			'sequence_type'   => $transaction->sequence_type,
 			'id'              => gmdate( 'Y' ) . '_' . $transaction->invoice_number,
-			'date'            => $transaction->created_at,
+			'date'            => get_date_from_gmt( $transaction->created_at ),
 			'company_name'    => Utils::get_company_name(),
 			'company_address' => get_option( self::SETTING_INVOICE_COMPANY_ADDRESS ),
 			'vat_number'      => get_option( self::SETTING_INVOICE_VAT_NUMBER ),

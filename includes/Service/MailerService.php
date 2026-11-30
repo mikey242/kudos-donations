@@ -133,7 +133,7 @@ class MailerService extends AbstractRegistrable implements HasSettingsInterface 
 		// Create array of variables for use in twig template.
 		$args = [
 			'name'          => $donor->name ?? '',
-			'date'          => $transaction->created_at,
+			'date'          => get_date_from_gmt( $transaction->created_at ),
 			'description'   => $transaction->title,
 			'amount'        => ( ! empty( $transaction->currency ) ? html_entity_decode(
 				Currency::get_currencies()[ $transaction->currency ]
