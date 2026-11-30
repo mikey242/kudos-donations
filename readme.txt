@@ -142,6 +142,7 @@ For general information on how to use shortcodes, please visit [this page](https
 * The donation modal's close button now changes colour on hover
 * New donations, donors, campaigns and subscriptions are now stored with their creation time in UTC, whatever the database server's timezone. Their dates in the admin, on receipts and in emails are shown in the site's timezone, so a donation just after midnight no longer shows the previous day. Earlier records keep the time the database server recorded
 * Update Stripe PHP library to 23.1.0
+* Update Mollie PHP library to 3.17.0
 
 = 4.4.0 =
 * Campaigns can now be translated with WPML or Polylang. One campaign works in every language, so donations and the goal stay together. Translate the campaign's text under WPML → String Translation (or Languages → Translations in Polylang)
