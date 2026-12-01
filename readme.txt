@@ -132,6 +132,9 @@ For general information on how to use shortcodes, please visit [this page](https
 
 == Changelog ==
 
+= 4.4.2 =
+* It's now possible to update a donor's email address (debug mode needs to be enabled first) which also updates it with the payment provider too
+
 = 4.4.1 =
 * Payments are now described with the campaign name instead of an internal reference, so donors see e.g. "Save the Whales" rather than "Transaction (ktr_123)" in Stripe Checkout, on Mollie's payment page and on their bank statement. Mollie subscriptions add their reference, e.g. "Save the Whales (ksu_202612)"
 * Fix the check that rejects donation forms submitted too quickly by bots, which never triggered
