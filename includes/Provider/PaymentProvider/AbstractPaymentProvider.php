@@ -161,10 +161,13 @@ abstract class AbstractPaymentProvider extends AbstractProvider implements Payme
 	/**
 	 * Returns the decrypted API key for the given mode.
 	 *
-	 * @param string|null $mode The API mode, or null for the current one.
+	 * @param string|null $mode The API mode. Null, or anything but test or live (e.g. a record's empty mode), means the current one.
 	 */
 	protected function get_api_key( ?string $mode = null ): string {
-		$mode   = $mode ?? $this->get_api_mode();
+		if ( ! \in_array( $mode, [ 'test', 'live' ], true ) ) {
+			$mode = $this->get_api_mode();
+		}
+
 		$option = \constant( static::class . '::SETTING_API_KEY_ENCRYPTED_' . strtoupper( $mode ) );
 		return $this->get_decrypted_key( $option, admin_url( 'admin.php?page=kudos-settings&tab=payment&panel=apikeys' ) );
 	}
