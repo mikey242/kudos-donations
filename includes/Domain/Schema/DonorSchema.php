@@ -21,7 +21,7 @@ class DonorSchema extends BaseSchema {
 	 */
 	public function get_additional_column_schema(): array {
 		return [
-			'email'              => $this->make_schema_field( FieldType::STRING, 'sanitize_email' ),
+			'email'              => $this->make_schema_field( FieldType::STRING, 'sanitize_email', true ),
 			'mode'               => $this->make_schema_field( FieldType::STRING, 'sanitize_text_field' ),
 			'name'               => $this->make_schema_field( FieldType::STRING, 'sanitize_text_field' ),
 			'business_name'      => $this->make_schema_field( FieldType::STRING, 'sanitize_text_field' ),
@@ -31,8 +31,17 @@ class DonorSchema extends BaseSchema {
 			'country'            => $this->make_schema_field( FieldType::STRING, [ $this, 'sanitize_country' ] ),
 			'locale'             => $this->make_schema_field( FieldType::STRING, 'sanitize_text_field' ),
 			'vendor'             => $this->make_schema_field( FieldType::STRING, 'sanitize_text_field' ),
-			'vendor_customer_id' => $this->make_schema_field( FieldType::STRING, 'sanitize_text_field' ),
+			'vendor_customer_id' => $this->make_schema_field( FieldType::STRING, 'sanitize_text_field', true ),
 		];
+	}
+
+	/**
+	 * The same person can exist once per mode and vendor, as each has its own customer record.
+	 *
+	 * {@inheritDoc}
+	 */
+	public function get_unique_scope(): array {
+		return [ 'mode', 'vendor' ];
 	}
 
 	/**

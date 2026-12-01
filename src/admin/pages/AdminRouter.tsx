@@ -168,6 +168,7 @@ export const AdminPages: PageConfig[] = [
 									type: 'text',
 								},
 								{ id: 'name', label: 'Name', type: 'text' },
+								{ id: 'email', label: 'Email', type: 'email' },
 								{
 									id: 'business_name',
 									label: 'Business name',
@@ -193,6 +194,7 @@ export const AdminPages: PageConfig[] = [
 									id: 'vendor_customer_id',
 									label: 'Vendor customer id',
 									type: 'text',
+									readOnly: true,
 								},
 								{
 									id: 'locale',

@@ -92,6 +92,55 @@ abstract class BaseRepository implements RepositoryInterface, RepositoryAwareInt
 	}
 
 	/**
+	 * Returns the unique fields whose new value is already used by another row.
+	 *
+	 * Only fields whose value or scope changes are checked, so rows with duplicates from before
+	 * uniqueness was enforced can still be edited.
+	 *
+	 * @param array<string, mixed> $changes The incoming values.
+	 * @param TEntity|null         $entity  The entity being saved, null for a new one.
+	 * @return string[]
+	 */
+	public function find_unique_conflicts( array $changes, ?BaseEntity $entity = null ): array {
+		$current    = $entity ? $entity->to_array() : [];
+		$exclude_id = $entity ? $entity->id : null;
+		$changes    = $this->schema->sanitize_data_from_schema( $changes );
+		$changed    = array_keys(
+			array_filter(
+				$changes,
+				fn( $value, string $field ): bool => 0 !== strcmp( (string) $value, (string) ( $current[ $field ] ?? '' ) ),
+				ARRAY_FILTER_USE_BOTH
+			)
+		);
+
+		$scope         = $this->schema->get_unique_scope();
+		$scope_changed = [] !== array_intersect( $scope, $changed );
+		$values        = array_merge( $current, $changes );
+		$conflicts     = [];
+
+		foreach ( $this->schema->get_unique_fields() as $field ) {
+			$value = $values[ $field ] ?? null;
+			if ( null === $value || '' === $value || ( ! $scope_changed && ! \in_array( $field, $changed, true ) ) ) {
+				continue;
+			}
+
+			$criteria = [ $field => $value ];
+			foreach ( $scope as $scope_field ) {
+				$criteria[ $scope_field ] = $values[ $scope_field ] ?? null;
+			}
+
+			foreach ( $this->find_by( $criteria, [ 'id' ] ) as $match ) {
+				if ( $match->id !== $exclude_id ) {
+					$conflicts[] = $field;
+					break;
+				}
+			}
+		}
+
+		return $conflicts;
+	}
+
+	/**
 	 * Find a single row by specified criteria.
 	 *
 	 * @param array<string, mixed> $criteria Key-value pairs for WHERE clause.

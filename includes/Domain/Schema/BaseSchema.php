@@ -122,15 +122,38 @@ abstract class BaseSchema {
 	}
 
 	/**
+	 * Returns the fields marked as unique.
+	 *
+	 * @return string[]
+	 */
+	public function get_unique_fields(): array {
+		return array_keys( array_filter( $this->get_column_schema(), fn( array $field ): bool => ! empty( $field['unique'] ) ) );
+	}
+
+	/**
+	 * Override to make unique fields unique only among rows sharing these columns' values.
+	 *
+	 * @return string[]
+	 */
+	public function get_unique_scope(): array {
+		return [];
+	}
+
+	/**
 	 * Returns the schema field.
+	 *
+	 * Uniqueness is only enforced on admin edits (see BaseRepositoryRestController), never on
+	 * writes from payments or webhooks, so a clash can't stop a donation being recorded.
 	 *
 	 * @param string   $type The type of field (e.g. string).
 	 * @param callable $sanitize Sanitize callback.
+	 * @param bool     $unique Whether the value may only belong to one row.
 	 */
-	protected function make_schema_field( string $type, callable $sanitize ): array {
+	protected function make_schema_field( string $type, callable $sanitize, bool $unique = false ): array {
 		return [
 			'type'              => $type,
 			'sanitize_callback' => $sanitize,
+			'unique'            => $unique,
 		];
 	}
 }

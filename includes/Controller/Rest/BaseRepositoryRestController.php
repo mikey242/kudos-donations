@@ -245,7 +245,16 @@ abstract class BaseRepositoryRestController extends BaseRestController {
 	public function create_item( WP_REST_Request $request ) {
 		$schema_keys = array_keys( $this->repository->get_schema()->get_column_schema() );
 		$filtered    = array_intersect_key( $request->get_params(), array_flip( $schema_keys ) );
-		$entity      = $this->repository->new_entity( $filtered );
+
+		// Create upserts, so an id means an existing row is being overwritten.
+		$existing = isset( $filtered['id'] ) ? $this->repository->get( (int) $filtered['id'] ) : null;
+
+		$duplicate = $this->check_unique_fields( $filtered, $existing );
+		if ( $duplicate ) {
+			return $duplicate;
+		}
+
+		$entity = $this->repository->new_entity( $filtered );
 
 		// Create/update record.
 		$id = $this->repository->upsert( $entity );
@@ -308,9 +317,38 @@ abstract class BaseRepositoryRestController extends BaseRestController {
 			);
 		}
 
+		$duplicate = $this->check_unique_fields( $data, $entity );
+		if ( $duplicate ) {
+			return $duplicate;
+		}
+
 		$this->repository->patch( $id, $data );
 
 		return new WP_REST_Response( $this->add_rest_fields( $this->repository->get( $id ) ), 200 );
+	}
+
+	/**
+	 * Returns an error naming the unique fields whose new value another entity already uses.
+	 *
+	 * @param array<string, mixed> $changes The incoming values.
+	 * @param TEntity|null         $entity  The entity being saved, null for a new one.
+	 */
+	private function check_unique_fields( array $changes, ?BaseEntity $entity ): ?WP_Error {
+		$conflicts = $this->repository->find_unique_conflicts( $changes, $entity );
+
+		if ( [] === $conflicts ) {
+			return null;
+		}
+
+		return new WP_Error(
+			'duplicate_value',
+			// translators: %s is a comma-separated list of field names.
+			\sprintf( __( 'Value already in use: %s', 'kudos-donations' ), implode( ', ', $conflicts ) ),
+			[
+				'status' => 409,
+				'params' => array_fill_keys( $conflicts, __( 'This value is already used by another record.', 'kudos-donations' ) ),
+			]
+		);
 	}
 
 	/**

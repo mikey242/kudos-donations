@@ -29,7 +29,8 @@ interface Field {
 	elements?: FieldElement[];
 	id: string;
 	label: string;
-	type: 'text' | 'integer' | 'datetime';
+	type: 'text' | 'email' | 'integer' | 'datetime';
+	readOnly?: boolean;
 }
 
 interface NavigationButtonsProps {
@@ -106,6 +107,7 @@ export const SingleEntityEdit = <T extends BaseEntity>({
 					onChange={(newValue: string) =>
 						handleFormChange({ [field.id]: newValue })
 					}
+					disabled={field.readOnly}
 					__next40pxDefaultSize
 				/>
 			);
@@ -123,20 +125,24 @@ export const SingleEntityEdit = <T extends BaseEntity>({
 								[field.id]: newValue ? Number(newValue) : null,
 							})
 						}
+						readOnly={field.readOnly}
 						__next40pxDefaultSize
 					/>
 				);
+			case 'email':
 			case 'datetime':
 			case 'text':
 			default:
 				return (
 					<TextControl
 						key={field.id}
+						type={field.type === 'email' ? 'email' : 'text'}
 						label={field.label}
 						value={String(value ?? '')}
 						onChange={(newValue) =>
 							handleFormChange({ [field.id]: newValue })
 						}
+						readOnly={field.readOnly}
 						__next40pxDefaultSize
 					/>
 				);
