@@ -162,4 +162,18 @@ class DonorTest extends BaseTestCase {
 		$this->assertSame( 409, $response->get_status() );
 		$this->assertSame( [ 'email' ], array_keys( $response->get_data()['data']['params'] ) );
 	}
+
+	public function test_patch_action_receives_original_and_updated_donor(): void {
+		$id   = $this->create_donor( 'old@example.com' );
+		$seen = [];
+		$spy  = function ( $updated, $original ) use ( &$seen ) {
+			$seen = [ $original->email, $updated->email ];
+		};
+		add_action( 'kudos_rest_patched_donor', $spy, 10, 2 );
+
+		$this->patch_email( $id, 'new@example.com' );
+
+		remove_action( 'kudos_rest_patched_donor', $spy, 10 );
+		$this->assertSame( [ 'old@example.com', 'new@example.com' ], $seen );
+	}
 }

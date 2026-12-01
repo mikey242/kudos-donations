@@ -323,8 +323,18 @@ abstract class BaseRepositoryRestController extends BaseRestController {
 		}
 
 		$this->repository->patch( $id, $data );
+		$updated = $this->repository->get( $id );
 
-		return new WP_REST_Response( $this->add_rest_fields( $this->repository->get( $id ) ), 200 );
+		/**
+		 * Fires after a REST edit, e.g. `kudos_rest_patched_donor`. Unlike `kudos_{type}_saved`, it
+		 * skips payment and webhook writes and carries the entity from before the edit.
+		 *
+		 * @param TEntity $updated  The entity after the edit.
+		 * @param TEntity $original The entity before the edit.
+		 */
+		do_action( 'kudos_rest_patched_' . $this->rest_base, $updated, $entity );
+
+		return new WP_REST_Response( $this->add_rest_fields( $updated ), 200 );
 	}
 
 	/**
