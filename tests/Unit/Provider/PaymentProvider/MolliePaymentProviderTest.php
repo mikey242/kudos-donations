@@ -2,6 +2,7 @@
 namespace IseardMedia\Kudos\Tests\Provider\PaymentProvider;
 
 use IseardMedia\Kudos\Domain\Entity\CampaignEntity;
+use IseardMedia\Kudos\Domain\Entity\DonorEntity;
 use IseardMedia\Kudos\Domain\Entity\SubscriptionEntity;
 use IseardMedia\Kudos\Domain\Entity\TransactionEntity;
 use IseardMedia\Kudos\Domain\Repository\CampaignRepository;
@@ -17,6 +18,7 @@ use IseardMedia\Kudos\ThirdParty\Mollie\Api\Http\Requests\CreatePaymentRequest;
 use IseardMedia\Kudos\ThirdParty\Mollie\Api\Http\Requests\CreateSubscriptionRequest;
 use IseardMedia\Kudos\ThirdParty\Mollie\Api\Http\Requests\GetCustomerRequest;
 use IseardMedia\Kudos\ThirdParty\Mollie\Api\Http\Requests\GetMandateRequest;
+use IseardMedia\Kudos\ThirdParty\Mollie\Api\Http\Requests\UpdateCustomerRequest;
 use IseardMedia\Kudos\ThirdParty\Mollie\Api\MollieApiClient;
 use IseardMedia\Kudos\ThirdParty\Mollie\Api\Resources\Customer;
 use IseardMedia\Kudos\ThirdParty\Mollie\Api\Resources\Mandate;
@@ -214,6 +216,37 @@ class MolliePaymentProviderTest extends BaseTestCase {
 	}
 
 	/**
+	 * Test that the customer is updated with the donor's email and name.
+	 */
+	public function test_updates_customer(): void {
+		$client = MollieApiClient::fake([
+			UpdateCustomerRequest::class => MockResponse::resource(Customer::class)->create(),
+		]);
+		$vendor = $this->create_vendor($client);
+
+		$donor = $this->create_donor(['vendor_customer_id' => 'cst_abc123', 'email' => 'new@example.com', 'name' => 'Jane Doe']);
+
+		$this->assertTrue($vendor->update_customer($donor));
+		$client->assertSent(function (PendingRequest $request) {
+			return get_class($request->getRequest()) === UpdateCustomerRequest::class
+				&& str_ends_with($request->getUri(), 'customers/cst_abc123')
+				&& $request->payload()->get('email') === 'new@example.com'
+				&& $request->payload()->get('name') === 'Jane Doe';
+		});
+	}
+
+	/**
+	 * Test that nothing is sent for a donor without a customer record.
+	 */
+	public function test_update_customer_returns_false_without_customer_id(): void {
+		$client = MollieApiClient::fake([]);
+		$vendor = $this->create_vendor($client);
+
+		$this->assertFalse($vendor->update_customer($this->create_donor(['email' => 'new@example.com'])));
+		$client->assertSentCount(0);
+	}
+
+	/**
 	 * Check the response from get_slug is valid.
 	 */
 	public function test_get_vendor_slug(): void {
@@ -309,6 +342,14 @@ class MolliePaymentProviderTest extends BaseTestCase {
 		$vendor->set_encryption($this->get_from_container(EncryptionService::class));
 
 		return $vendor;
+	}
+
+	/**
+	 * Inserts a donor and loads it back, so every field is set as on a real donor.
+	 */
+	private function create_donor(array $data): DonorEntity {
+		$donors = $this->get_from_container(DonorRepository::class);
+		return $donors->get($donors->insert(new DonorEntity($data)));
 	}
 
 	/**

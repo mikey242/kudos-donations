@@ -15,6 +15,7 @@ namespace IseardMedia\Kudos\Provider\PaymentProvider;
 
 use Exception;
 use IseardMedia\Kudos\Domain\Entity\CampaignEntity;
+use IseardMedia\Kudos\Domain\Entity\DonorEntity;
 use IseardMedia\Kudos\Domain\Entity\SubscriptionEntity;
 use IseardMedia\Kudos\Domain\Entity\TransactionEntity;
 use IseardMedia\Kudos\Domain\Repository\CampaignRepository;
@@ -112,30 +113,33 @@ class MolliePaymentProvider extends AbstractPaymentProvider {
 	}
 
 	/**
-	 * Returns the Mollie client, configured with the current mode's key on first use.
+	 * Returns the Mollie client, configured with the given (or current) mode's key on use.
 	 *
 	 * Configuration is deferred until a call actually needs the client, so nothing is decrypted
 	 * at construction or registration time. Callers that need a guaranteed-authenticated client
 	 * (i.e. that a key was set) should check the return value of configure_client() first.
+	 *
+	 * @param string|null $mode The API mode, or null for the current one.
 	 */
-	private function client(): MollieApiClient {
-		$this->configure_client();
+	private function client( ?string $mode = null ): MollieApiClient {
+		$this->configure_client( $mode );
 		return $this->api_client;
 	}
 
 	/**
-	 * Applies the user agent (once) and the current mode's API key to the client.
+	 * Applies the user agent (once) and the given (or current) mode's API key to the client.
 	 *
+	 * @param string|null $mode The API mode, or null for the current one.
 	 * @return bool True when a usable key was set, false otherwise.
 	 */
-	private function configure_client(): bool {
+	private function configure_client( ?string $mode = null ): bool {
 		if ( ! $this->user_agent_set ) {
 			$this->set_user_agent();
 			$this->user_agent_set = true;
 		}
 
 		// Gets the key associated with the specified mode.
-		$key = $this->get_api_key();
+		$key = $this->get_api_key( $mode );
 
 		if ( $key ) {
 			try {
@@ -370,6 +374,34 @@ class MolliePaymentProvider extends AbstractPaymentProvider {
 		} catch ( RequestException $e ) {
 			$this->get_logger()->critical( $e->getMessage() );
 
+			return false;
+		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function update_customer( DonorEntity $donor ): bool {
+		if ( ! $donor->vendor_customer_id ) {
+			return false;
+		}
+
+		$args = [ 'email' => $donor->email ];
+		if ( $donor->name ) {
+			$args['name'] = $donor->name;
+		}
+
+		try {
+			$this->client( $donor->mode )->customers->update( $donor->vendor_customer_id, $args );
+			return true;
+		} catch ( RequestException $e ) {
+			$this->get_logger()->error(
+				'Error updating Mollie customer.',
+				[
+					'vendor_customer_id' => $donor->vendor_customer_id,
+					'error'              => $e->getMessage(),
+				]
+			);
 			return false;
 		}
 	}

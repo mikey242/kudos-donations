@@ -9,6 +9,7 @@
 
 namespace IseardMedia\Kudos\Provider\PaymentProvider;
 
+use IseardMedia\Kudos\Domain\Entity\DonorEntity;
 use IseardMedia\Kudos\Domain\Entity\SubscriptionEntity;
 use IseardMedia\Kudos\Domain\Entity\TransactionEntity;
 use IseardMedia\Kudos\Provider\ProviderInterface;
@@ -52,6 +53,14 @@ interface PaymentProviderInterface extends ProviderInterface {
 	 * @return mixed
 	 */
 	public function create_customer( string $email, string $name );
+
+	/**
+	 * Update the vendor's customer record with the donor's current email and name.
+	 *
+	 * @param DonorEntity $donor The donor. Its mode selects the API key, as the customer belongs to that mode.
+	 * @return bool False when the donor has no customer record or the update failed.
+	 */
+	public function update_customer( DonorEntity $donor ): bool;
 
 	/**
 	 * Creates a payment and returns it as an object.

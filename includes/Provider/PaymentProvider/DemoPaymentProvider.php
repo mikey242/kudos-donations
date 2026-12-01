@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace IseardMedia\Kudos\Provider\PaymentProvider;
 
 use IseardMedia\Kudos\Container\ActivationAwareInterface;
+use IseardMedia\Kudos\Domain\Entity\DonorEntity;
 use IseardMedia\Kudos\Domain\Entity\SubscriptionEntity;
 use IseardMedia\Kudos\Domain\Entity\TransactionEntity;
 use IseardMedia\Kudos\Domain\Repository\TransactionRepository;
@@ -258,6 +259,13 @@ class DemoPaymentProvider extends AbstractPaymentProvider implements ActivationA
 		$customer     = new \stdClass();
 		$customer->id = 'demo_cust_' . substr( md5( $email . $name ), 0, 12 );
 		return $customer;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function update_customer( DonorEntity $donor ): bool {
+		return null !== $donor->vendor_customer_id;
 	}
 
 	/**

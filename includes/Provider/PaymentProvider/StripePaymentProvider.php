@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace IseardMedia\Kudos\Provider\PaymentProvider;
 
+use IseardMedia\Kudos\Domain\Entity\DonorEntity;
 use IseardMedia\Kudos\Domain\Entity\SubscriptionEntity;
 use IseardMedia\Kudos\Domain\Entity\TransactionEntity;
 use IseardMedia\Kudos\Domain\Repository\SubscriptionRepository;
@@ -601,6 +602,40 @@ class StripePaymentProvider extends AbstractPaymentProvider {
 			);
 		} catch ( ApiErrorException $e ) {
 			$this->get_logger()->critical( $e->getMessage() );
+			return false;
+		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function update_customer( DonorEntity $donor ): bool {
+		if ( ! $donor->vendor_customer_id ) {
+			return false;
+		}
+
+		$client = $this->get_client( $donor->mode );
+		if ( null === $client ) {
+			return false;
+		}
+
+		try {
+			$client->customers->update(
+				$donor->vendor_customer_id,
+				[
+					'email' => $donor->email,
+					'name'  => $donor->name ?? '',
+				]
+			);
+			return true;
+		} catch ( ApiErrorException $e ) {
+			$this->get_logger()->error(
+				'Error updating Stripe customer.',
+				[
+					'vendor_customer_id' => $donor->vendor_customer_id,
+					'error'              => $e->getMessage(),
+				]
+			);
 			return false;
 		}
 	}

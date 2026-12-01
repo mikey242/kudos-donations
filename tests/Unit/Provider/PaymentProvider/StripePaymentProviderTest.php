@@ -3,9 +3,11 @@
 namespace IseardMedia\Kudos\Tests\Provider\PaymentProvider;
 
 use IseardMedia\Kudos\Domain\Entity\CampaignEntity;
+use IseardMedia\Kudos\Domain\Entity\DonorEntity;
 use IseardMedia\Kudos\Domain\Entity\SubscriptionEntity;
 use IseardMedia\Kudos\Domain\Entity\TransactionEntity;
 use IseardMedia\Kudos\Domain\Repository\CampaignRepository;
+use IseardMedia\Kudos\Domain\Repository\DonorRepository;
 use IseardMedia\Kudos\Domain\Repository\SubscriptionRepository;
 use IseardMedia\Kudos\Domain\Repository\TransactionRepository;
 use IseardMedia\Kudos\Enum\PaymentStatus;
@@ -481,6 +483,34 @@ class StripePaymentProviderTest extends BaseTestCase {
 		$this->provider->handle_status_change( 'in_test_abc123' );
 
 		$this->assertSame( $count_before, count( $transactions->all() ), 'A redelivered invoice must not create a duplicate transaction.' );
+	}
+
+	public function test_update_customer_sends_email_and_name_with_donor_mode_key(): void {
+		$this->http_client->set_response( 'customers', [ 'id' => 'cus_abc123', 'object' => 'customer' ] );
+
+		$donor = $this->create_donor( [ 'vendor_customer_id' => 'cus_abc123', 'mode' => 'live', 'email' => 'new@example.com', 'name' => 'Jane Doe' ] );
+
+		$this->assertTrue( $this->provider->update_customer( $donor ) );
+
+		$request = $this->http_client->get_last_request();
+		$this->assertSame( 'post', $request['method'] );
+		$this->assertStringEndsWith( '/v1/customers/cus_abc123', $request['absUrl'] );
+		$this->assertSame( 'new@example.com', $request['params']['email'] );
+		$this->assertSame( 'Jane Doe', $request['params']['name'] );
+		$this->assertSame( self::LIVE_KEY, $this->last_request_key() );
+	}
+
+	public function test_update_customer_returns_false_without_customer_id(): void {
+		$this->assertFalse( $this->provider->update_customer( $this->create_donor( [ 'email' => 'new@example.com' ] ) ) );
+		$this->assertNull( $this->http_client->get_last_request() );
+	}
+
+	public function test_update_customer_returns_false_on_api_error(): void {
+		$this->http_client->set_response( 'customers', [ 'error' => [ 'message' => 'No such customer' ] ], 404 );
+
+		$donor = $this->create_donor( [ 'vendor_customer_id' => 'cus_missing', 'mode' => 'test', 'email' => 'new@example.com' ] );
+
+		$this->assertFalse( $this->provider->update_customer( $donor ) );
 	}
 
 	public function test_cancel_subscription_returns_true_when_stripe_confirms_canceled(): void {
@@ -1208,6 +1238,14 @@ class StripePaymentProviderTest extends BaseTestCase {
 		);
 
 		return $provider;
+	}
+
+	/**
+	 * Inserts a donor and loads it back, so every field is set as on a real donor.
+	 */
+	private function create_donor( array $data ): DonorEntity {
+		$donors = $this->get_from_container( DonorRepository::class );
+		return $donors->get( $donors->insert( new DonorEntity( $data ) ) );
 	}
 
 	/**
