@@ -40,6 +40,22 @@ class ScopedDependenciesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * vendor/'s classmap is authoritative, so an entry left behind for a package moved into
+	 * third-party/ makes it include a missing file whenever another plugin autoloads its own
+	 * copy of that class. Guards the package list in composer.json's remove-from-vendor.
+	 */
+	public function test_vendor_autoloader_only_lists_existing_files(): void {
+		$composer_dir = self::PLUGIN_DIR . '/vendor/composer';
+		$entries      = array_merge(
+			array_values( require $composer_dir . '/autoload_classmap.php' ),
+			array_values( require $composer_dir . '/autoload_files.php' )
+		);
+		$missing      = array_filter( $entries, static fn( string $file ): bool => ! file_exists( $file ) );
+
+		$this->assertSame( [], array_values( array_unique( array_map( 'dirname', $missing ) ) ) );
+	}
+
+	/**
 	 * @dataProvider provide_global_psr_versions
 	 */
 	public function test_classes_load_alongside_other_psr_versions( string ...$stub_files ): void {
