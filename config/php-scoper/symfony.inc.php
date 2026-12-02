@@ -36,33 +36,6 @@ return [
 	'patchers' => [
 
 		/**
-		 * Add `: bool` return type to `has()` for PSR-11 v2 compatibility.
-		 * symfony/service-contracts v2.x omits the PHP return type declaration and
-		 * only has a @return bool docblock. If another plugin loads psr/container v2
-		 * (which declares `has(string $id): bool`) before ours, PHP throws a fatal
-		 * error because our scoped implementation is missing the return type.
-		 */
-		static function ( string $filePath, string $prefix, string $content ): string {
-			$targets = [
-				'service-contracts/ServiceLocatorTrait.php',
-				'dependency-injection/ContainerInterface.php',
-				'dependency-injection/Container.php',
-				'dependency-injection/ContainerBuilder.php',
-				'dependency-injection/ParameterBag/ContainerBag.php',
-			];
-			foreach ( $targets as $target ) {
-				if ( false !== strpos( $filePath, $target ) ) {
-					return preg_replace(
-						'/public function has\(string \$\w+\)(?!:)/',
-						'$0: bool',
-						$content
-					);
-				}
-			}
-			return $content;
-		},
-
-		/**
 		 * ResolveInstanceofConditionalsPass uses hardcoded offsets ('53', 44) based
 		 * on the unscoped class name length. Recompute them from the actual scoped
 		 * class names so the generated container string-replaces correctly.

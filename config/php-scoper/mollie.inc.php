@@ -16,7 +16,7 @@ return [
 			->files()
 			->ignoreVCS( true )
 			->ignoreDotFiles( true )
-			->path( [ 'mollie/', 'composer/ca-bundle/' ] )
+			->path( [ 'mollie/', 'composer/ca-bundle/', 'nyholm/psr7/' ] )
 			->in( 'vendor' ),
 	],
 	'patchers' => [

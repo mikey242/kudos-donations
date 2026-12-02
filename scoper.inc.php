@@ -28,7 +28,6 @@ return [
 	'patchers'                => $patchers,
 	'exclude-namespaces'      => [
 		'IseardMedia\\Kudos\\',
-		'Psr\\'
 	],
 	'expose-global-constants' => false,
 	'expose-global-functions' => false,

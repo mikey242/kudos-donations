@@ -18,7 +18,7 @@ use IseardMedia\Kudos\Tests\Stubs\FakeStripeHttpClient;
 use IseardMedia\Kudos\ThirdParty\Stripe\ApiRequestor;
 use IseardMedia\Kudos\ThirdParty\Stripe\Checkout\Session;
 use IseardMedia\Kudos\ThirdParty\Stripe\StripeClient;
-use Psr\Log\LoggerInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use ReflectionProperty;
 use WP_REST_Request;

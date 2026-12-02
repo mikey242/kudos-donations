@@ -9,7 +9,7 @@ use Exception;
 use IseardMedia\Kudos\ContainerFactory;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\ContainerBuilder;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Dumper\PhpDumper;
-use Psr\Container\ContainerInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Container\ContainerInterface;
 use WP_UnitTestCase;
 
 /**

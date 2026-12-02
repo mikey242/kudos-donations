@@ -7,7 +7,7 @@ namespace IseardMedia\Kudos\Tests\Migrations;
 
 use IseardMedia\Kudos\Migrations\BaseMigration;
 use IseardMedia\Kudos\Tests\BaseTestCase;
-use Psr\Log\LoggerInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
 
 /**
  * @covers \IseardMedia\Kudos\Migrations\BaseMigration

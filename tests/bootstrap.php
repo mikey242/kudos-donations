@@ -8,7 +8,7 @@ use IseardMedia\Kudos\Helper\Utils;
 use IseardMedia\Kudos\ThirdParty\Monolog\Handler\StreamHandler;
 use IseardMedia\Kudos\ThirdParty\Monolog\Logger;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
-use Psr\Log\LoggerInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
 use function IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 const FS_METHOD = 'direct';

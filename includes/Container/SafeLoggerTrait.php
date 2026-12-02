@@ -11,9 +11,9 @@ declare( strict_types=1 );
 
 namespace IseardMedia\Kudos\Container;
 
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareTrait;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
 use LogicException;
-use Psr\Log\LoggerAwareTrait;
-use Psr\Log\LoggerInterface;
 
 trait SafeLoggerTrait {
 

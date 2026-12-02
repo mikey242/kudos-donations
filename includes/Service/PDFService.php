@@ -17,8 +17,8 @@ use IseardMedia\Kudos\Notice\Notice;
 use IseardMedia\Kudos\Notice\NoticeManager;
 use IseardMedia\Kudos\ThirdParty\Dompdf\Dompdf;
 use IseardMedia\Kudos\ThirdParty\Dompdf\Options;
-use Psr\Log\LoggerAwareInterface;
-use Psr\Log\LoggerAwareTrait;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareTrait;
 
 class PDFService implements ActivationAwareInterface, LoggerAwareInterface {
 

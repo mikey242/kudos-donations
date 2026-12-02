@@ -13,7 +13,7 @@ use IseardMedia\Kudos\Container\EncryptionAwareInterface;
 use IseardMedia\Kudos\Container\EncryptionAwareTrait;
 use IseardMedia\Kudos\Container\HasSettingsInterface;
 use IseardMedia\Kudos\Container\SafeLoggerTrait;
-use Psr\Log\LoggerAwareInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareInterface;
 
 abstract class AbstractProvider implements ProviderInterface, HasSettingsInterface, EncryptionAwareInterface, LoggerAwareInterface {
 	use SafeLoggerTrait;

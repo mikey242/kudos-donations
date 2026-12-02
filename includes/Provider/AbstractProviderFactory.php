@@ -13,9 +13,9 @@ namespace IseardMedia\Kudos\Provider;
 
 use IseardMedia\Kudos\Container\AbstractRegistrable;
 use IseardMedia\Kudos\Helper\Localization;
+use IseardMedia\Kudos\ThirdParty\Psr\Container\ContainerExceptionInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Container\NotFoundExceptionInterface;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\ServiceLocator;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
 
 /**
  * @template T of ProviderInterface

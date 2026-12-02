@@ -14,8 +14,8 @@ namespace IseardMedia\Kudos\Container\Handler;
 use IseardMedia\Kudos\Container\Delayed;
 use IseardMedia\Kudos\Container\Registrable;
 use IseardMedia\Kudos\Container\SafeLoggerTrait;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareInterface;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\ServiceLocator;
-use Psr\Log\LoggerAwareInterface;
 use Throwable;
 
 /**

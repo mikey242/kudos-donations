@@ -7,7 +7,7 @@ namespace IseardMedia\Kudos\Tests\Service;
 
 use IseardMedia\Kudos\Service\LicenceService;
 use IseardMedia\Kudos\Tests\BaseTestCase;
-use Psr\Log\NullLogger;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\NullLogger;
 use WP_Error;
 
 /**

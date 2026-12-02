@@ -6,9 +6,9 @@ use IseardMedia\Kudos\Domain\Repository\RepositoryAwareInterface;
 use IseardMedia\Kudos\Domain\Repository\RepositoryAwareTrait;
 use IseardMedia\Kudos\ContainerFactory;
 use IseardMedia\Kudos\Notice\NoticeManager;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\ContainerInterface;
-use Psr\Container\NotFoundExceptionInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Container\ContainerExceptionInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Container\ContainerInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Container\NotFoundExceptionInterface;
 use RuntimeException;
 use WP_UnitTestCase;
 

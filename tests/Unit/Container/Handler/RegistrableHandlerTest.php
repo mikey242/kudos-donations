@@ -9,7 +9,7 @@ use IseardMedia\Kudos\Container\Delayed;
 use IseardMedia\Kudos\Container\Handler\RegistrableHandler;
 use IseardMedia\Kudos\Container\Registrable;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Argument\ServiceLocator;
-use Psr\Log\NullLogger;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\NullLogger;
 use RuntimeException;
 use WP_UnitTestCase;
 

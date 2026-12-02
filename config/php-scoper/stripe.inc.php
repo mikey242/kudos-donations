@@ -19,7 +19,7 @@ return [
     'patchers' => [
 
 		/**
-		 * Rewrite \Stripe\ references in docblocks that php-scoper cannot detect
+		 * Rewrite \Stripe\ and \Psr\ references in docblocks that php-scoper cannot detect
 		 * because they appear as plain strings inside PHPDoc comments.
 		 * Uses a negative lookbehind to avoid double-prefixing already-scoped
 		 * references like \IseardMedia\Kudos\ThirdParty\Stripe\.
@@ -30,9 +30,9 @@ return [
 			}
 
 			return preg_replace_callback(
-				'/(?<!ThirdParty)\\\\Stripe\\\\/',
+				'/(?<!ThirdParty)\\\\(Stripe|Psr)\\\\/',
 				static function ( array $matches ) use ( $prefix ): string {
-					return '\\' . $prefix . '\\Stripe\\';
+					return '\\' . $prefix . '\\' . $matches[1] . '\\';
 				},
 				$content
 			);

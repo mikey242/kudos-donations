@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace IseardMedia\Kudos\Container;
 
-use Psr\Log\LoggerAwareInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareInterface;
 
 abstract class AbstractRegistrable implements Delayed, Registrable, LoggerAwareInterface {
 

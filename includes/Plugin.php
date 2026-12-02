@@ -18,7 +18,7 @@ use IseardMedia\Kudos\Helper\Country;
 use IseardMedia\Kudos\Helper\Currency;
 use IseardMedia\Kudos\Helper\Localization;
 use IseardMedia\Kudos\Service\CacheService;
-use Psr\Log\LoggerAwareInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareInterface;
 use Throwable;
 
 class Plugin implements LoggerAwareInterface {

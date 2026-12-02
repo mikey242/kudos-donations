@@ -27,7 +27,7 @@ use IseardMedia\Kudos\ThirdParty\Mollie\Api\Resources\Subscription;
 use IseardMedia\Kudos\ThirdParty\Mollie\Api\Types\SequenceType;
 use IseardMedia\Kudos\Provider\PaymentProvider\MolliePaymentProvider;
 use IseardMedia\Kudos\Service\EncryptionService;
-use Psr\Log\LoggerInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
 
 /**
  * @covers \IseardMedia\Kudos\Provider\PaymentProvider\MolliePaymentProvider;

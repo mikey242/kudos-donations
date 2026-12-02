@@ -12,13 +12,13 @@ namespace IseardMedia\Kudos\Service;
 use IseardMedia\Kudos\Container\ActivationAwareInterface;
 use IseardMedia\Kudos\Helper\Assets;
 use IseardMedia\Kudos\Helper\Utils;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareTrait;
 use IseardMedia\Kudos\ThirdParty\Twig\Environment;
 use IseardMedia\Kudos\ThirdParty\Twig\Extension\DebugExtension;
 use IseardMedia\Kudos\ThirdParty\Twig\Loader\FilesystemLoader;
 use IseardMedia\Kudos\ThirdParty\Twig\TwigFilter;
 use IseardMedia\Kudos\ThirdParty\Twig\TwigFunction;
-use Psr\Log\LoggerAwareInterface;
-use Psr\Log\LoggerAwareTrait;
 use Throwable;
 
 class TwigService implements ActivationAwareInterface, LoggerAwareInterface {

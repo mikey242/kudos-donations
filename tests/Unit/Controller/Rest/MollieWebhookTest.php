@@ -14,7 +14,7 @@ use IseardMedia\Kudos\ThirdParty\Mollie\Api\EndpointCollection\PaymentEndpointCo
 use IseardMedia\Kudos\Tests\Stubs\TestableMollieApiClient;
 use IseardMedia\Kudos\ThirdParty\Mollie\Api\Resources\Payment;
 
-use Psr\Log\LoggerInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
 use WP_REST_Request;
 
 /**

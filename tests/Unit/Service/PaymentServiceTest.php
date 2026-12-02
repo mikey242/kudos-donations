@@ -11,7 +11,7 @@ use IseardMedia\Kudos\Service\MailerService;
 use IseardMedia\Kudos\Service\PaymentService;
 use IseardMedia\Kudos\Service\ReceiptService;
 use IseardMedia\Kudos\Tests\BaseTestCase;
-use Psr\Log\LoggerInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
 
 /**
  * @covers \IseardMedia\Kudos\Service\PaymentService::check_payment_status

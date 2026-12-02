@@ -12,7 +12,7 @@ declare( strict_types=1 );
 namespace IseardMedia\Kudos\Migrations;
 
 use IseardMedia\Kudos\Container\SafeLoggerTrait;
-use Psr\Log\LoggerAwareInterface;
+use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareInterface;
 
 abstract class BaseMigration implements MigrationInterface, LoggerAwareInterface {
 

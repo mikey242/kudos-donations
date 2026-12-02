@@ -15,12 +15,12 @@ use Exception;
 use IseardMedia\Kudos\Notice\Notice;
 use IseardMedia\Kudos\Notice\NoticeManager;
 use IseardMedia\Kudos\Service\CacheService;
+use IseardMedia\Kudos\ThirdParty\Psr\Container\ContainerInterface;
 use IseardMedia\Kudos\ThirdParty\Symfony\Bridge\ProxyManager\LazyProxy\PhpDumper\ProxyDumper;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\Config\FileLocator;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\ContainerBuilder;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Dumper\PhpDumper;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
-use Psr\Container\ContainerInterface;
 use RuntimeException;
 use WP_Filesystem_Base;
 
