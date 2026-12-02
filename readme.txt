@@ -4,7 +4,7 @@ Tags: donation, fundraising, recurring donations, mollie, stripe
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.4.1
+Stable tag: 4.4.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,7 @@ For general information on how to use shortcodes, please visit [this page](https
 
 = 4.4.2 =
 * It's now possible to update a donor's email address (debug mode needs to be enabled first) which also updates it with the payment provider too
+* Fix potential Psr namespace conflicts by scoping Psr to Kudos
 
 = 4.4.1 =
 * Payments are now described with the campaign name instead of an internal reference, so donors see e.g. "Save the Whales" rather than "Transaction (ktr_123)" in Stripe Checkout, on Mollie's payment page and on their bank statement. Mollie subscriptions add their reference, e.g. "Save the Whales (ksu_202612)"
