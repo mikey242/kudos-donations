@@ -6,7 +6,6 @@
 namespace IseardMedia\Kudos\Tests\Scoping;
 
 use FilesystemIterator;
-use PhpToken;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use WP_UnitTestCase;
@@ -43,12 +42,15 @@ class ScopedDependenciesTest extends WP_UnitTestCase {
 	/**
 	 * @dataProvider provide_global_psr_versions
 	 */
-	public function test_classes_load_alongside_other_psr_versions( string $stub_file ): void {
+	public function test_classes_load_alongside_other_psr_versions( string ...$stub_files ): void {
 		$command = implode(
 			' ',
 			array_map(
 				'escapeshellarg',
-				[ PHP_BINARY, __DIR__ . '/fixtures/load-all-classes.php', realpath( self::PLUGIN_DIR ), $stub_file ]
+				array_merge(
+					[ PHP_BINARY, __DIR__ . '/fixtures/load-all-classes.php', realpath( self::PLUGIN_DIR ) ],
+					array_map( static fn( string $stub ): string => __DIR__ . "/fixtures/$stub", $stub_files )
+				)
 			)
 		);
 		exec( $command . ' 2>&1', $output, $exit_code );
@@ -58,10 +60,15 @@ class ScopedDependenciesTest extends WP_UnitTestCase {
 	}
 
 	public static function provide_global_psr_versions(): array {
-		return [
-			'psr/container 1.0, psr/log 1.0' => [ __DIR__ . '/fixtures/psr-legacy.php' ],
-			'psr/container 2.0, psr/log 3.0' => [ __DIR__ . '/fixtures/psr-modern.php' ],
+		$sets = [
+			'psr/container 1.0, psr/log 1.0' => [ 'psr-container-1.php', 'psr-log-1.php' ],
+			'psr/container 2.0'              => [ 'psr-container-2.php' ],
 		];
+		// psr/log 3.0 uses union types, so no plugin can load it before PHP 8.
+		if ( PHP_VERSION_ID >= 80000 ) {
+			$sets['psr/log 3.0'] = [ 'psr-log-3.php' ];
+		}
+		return $sets;
 	}
 
 	/**
@@ -72,38 +79,64 @@ class ScopedDependenciesTest extends WP_UnitTestCase {
 	 * @return list<array{int, string}>
 	 */
 	private function namespaced_references( string $code ): array {
+		// PHP 8 tokenizes `Foo\Bar` as one T_NAME_* token; PHP 7.4 as a run of T_STRING and T_NS_SEPARATOR.
+		$name_ids = [ T_STRING, T_NS_SEPARATOR ];
+		foreach ( [ 'T_NAME_QUALIFIED', 'T_NAME_FULLY_QUALIFIED', 'T_NAME_RELATIVE' ] as $constant ) {
+			if ( defined( $constant ) ) {
+				$name_ids[] = constant( $constant );
+			}
+		}
+
 		$references   = [];
 		$depth        = 0;
 		$import_depth = 0;
 		$in_namespace = false;
 		$previous     = null;
+		$name         = '';
+		$name_line    = 0;
 
-		foreach ( PhpToken::tokenize( $code ) as $token ) {
-			if ( $token->isIgnorable() ) {
+		foreach ( token_get_all( $code ) as $token ) {
+			[ $id, $text, $line ] = is_array( $token ) ? $token : [ null, $token, $name_line ];
+
+			if ( null !== $id && in_array( $id, $name_ids, true ) ) {
+				if ( '' === $name ) {
+					$name_line = $line;
+				}
+				$name .= $text;
 				continue;
 			}
-			if ( '{' === $token->text || $token->is( [ T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ] ) ) {
+
+			if ( '' !== $name ) {
+				$is_relative = T_NAMESPACE === $previous;
+				if ( $is_relative ) {
+					// `namespace\Foo` on PHP 7.4, not a namespace declaration.
+					$in_namespace = '\\' !== $name[0];
+				}
+				$is_fully_qualified = '\\' === $name[0] && ! $is_relative;
+				$is_import          = T_USE === $previous && $depth === $import_depth;
+				$trimmed            = ltrim( $name, '\\' );
+				if ( ( $is_fully_qualified || $is_import ) && false !== strpos( $trimmed, '\\' ) ) {
+					$references[] = [ $name_line, $trimmed ];
+				}
+				$previous = T_STRING;
+				$name     = '';
+			}
+
+			if ( in_array( $id, [ T_WHITESPACE, T_COMMENT, T_DOC_COMMENT ], true ) ) {
+				continue;
+			}
+			if ( '{' === $text || in_array( $id, [ T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ], true ) ) {
 				++$depth;
-			} elseif ( '}' === $token->text ) {
+			} elseif ( '}' === $text ) {
 				--$depth;
 			}
-			if ( $token->is( T_NAMESPACE ) ) {
+			if ( T_NAMESPACE === $id ) {
 				$in_namespace = true;
-			} elseif ( $in_namespace && in_array( $token->text, [ ';', '{' ], true ) ) {
+			} elseif ( $in_namespace && ( ';' === $text || '{' === $text ) ) {
 				$import_depth = $depth;
 				$in_namespace = false;
 			}
-
-			$name = null;
-			if ( $token->is( T_NAME_FULLY_QUALIFIED ) ) {
-				$name = ltrim( $token->text, '\\' );
-			} elseif ( $token->is( T_NAME_QUALIFIED ) && $previous && $previous->is( T_USE ) && $depth === $import_depth ) {
-				$name = $token->text;
-			}
-			if ( $name && false !== strpos( $name, '\\' ) ) {
-				$references[] = [ $token->line, $name ];
-			}
-			$previous = $token;
+			$previous = $id ?? $text;
 		}
 
 		return $references;

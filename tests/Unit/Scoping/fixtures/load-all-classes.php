@@ -6,17 +6,20 @@
  * An incompatible method signature is an uncatchable compile error, so the
  * process only reaches the final line if nothing is bound to the global ones.
  *
- * Usage: php load-all-classes.php <plugin-dir> <psr-stub-file>
+ * Usage: php load-all-classes.php <plugin-dir> <psr-stub-file>...
  */
 
-[ , $plugin_dir, $stub_file ] = $argv;
+$plugin_dir = $argv[1];
+$stub_files = array_slice( $argv, 2 );
 
 error_reporting( E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED );
 
 // Some Kudos files bail out with `defined( 'ABSPATH' ) || exit`.
 define( 'ABSPATH', sys_get_temp_dir() . '/' );
 
-require $stub_file;
+foreach ( $stub_files as $stub_file ) {
+	require $stub_file;
+}
 require $plugin_dir . '/third-party/vendor/scoper-autoload.php';
 
 spl_autoload_register(

@@ -1,17 +1,8 @@
 <?php
 /**
- * Global psr/container 2.0 and psr/log 3.0 interfaces, as bundled unscoped by
- * newer plugins. Declared return types: implementations must declare them too.
+ * Global psr/log 3.0 as bundled unscoped by newer plugins. Union types, so
+ * PHP 8+ only.
  */
-
-namespace Psr\Container {
-	interface ContainerInterface {
-		public function get( string $id );
-		public function has( string $id ): bool;
-	}
-	interface ContainerExceptionInterface extends \Throwable {}
-	interface NotFoundExceptionInterface extends ContainerExceptionInterface {}
-}
 
 namespace Psr\Log {
 	interface LoggerInterface {
