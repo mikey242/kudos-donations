@@ -255,17 +255,23 @@ class LicenceService extends AbstractRegistrable implements HasSettingsInterface
 
 	/**
 	 * Explains why the licence server gave no download link, from the licence status it returned.
+	 * Kudos Donations Plus also uses this when it can't be updated.
 	 *
-	 * @param string $licence_status The licence_status from the server's /info response.
+	 * @param string $licence_status The licence_status from the server's /info response; empty
+	 *                               when the site sent no licence key.
 	 */
-	private static function get_licence_status_message( string $licence_status ): string {
+	public static function get_licence_status_message( string $licence_status ): string {
+		if ( '' === $licence_status && '' === (string) get_option( self::SETTING_KUDOS_LICENCE_KEY, '' ) ) {
+			return __( 'No licence key is set. Please enter your licence key in the Kudos Donations settings.', 'kudos-donations' );
+		}
+
 		switch ( $licence_status ) {
 			case 'not_found':
 				return __( 'Your licence key was not recognised by the licence server. Please check the key, or contact support.', 'kudos-donations' );
 			case 'inactive':
 				return __( 'Your licence is no longer active. Please contact support.', 'kudos-donations' );
 			case 'expired':
-				return __( 'Your licence has expired. Please renew it to install the add-on.', 'kudos-donations' );
+				return __( 'Your licence has expired. Please renew it to install or update the add-on.', 'kudos-donations' );
 			case 'not_activated':
 				return __( 'Your licence is not activated for this site. Please save your licence key again to activate it.', 'kudos-donations' );
 			default:

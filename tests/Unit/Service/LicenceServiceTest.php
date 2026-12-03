@@ -187,6 +187,30 @@ class LicenceServiceTest extends BaseTestCase {
 		$this->assertCount( 0, $this->requests );
 	}
 
+	/**
+	 * Kudos Donations Plus shows these when it can't be updated, so each status needs its own
+	 * explanation, and none may talk only about installing.
+	 */
+	public function test_status_messages_explain_each_status(): void {
+		$this->set_stored_licence( '2030-01-01' );
+		$statuses = [ 'not_found', 'inactive', 'expired', 'not_activated', 'invalid_domain' ];
+		$messages = array_map( [ LicenceService::class, 'get_licence_status_message' ], $statuses );
+
+		$this->assertCount( 5, array_unique( $messages ), 'invalid_domain gets the general message.' );
+		$this->assertStringContainsString( 'install or update', LicenceService::get_licence_status_message( 'expired' ) );
+		$this->assertStringContainsString( 'not activated for this site', LicenceService::get_licence_status_message( 'not_activated' ) );
+	}
+
+	/**
+	 * The licence server sends no status when the site sent no key.
+	 */
+	public function test_status_message_without_a_key_asks_for_one(): void {
+		$this->assertStringContainsString( 'No licence key is set', LicenceService::get_licence_status_message( '' ) );
+
+		$this->set_stored_licence( '2030-01-01' );
+		$this->assertStringContainsString( 'did not provide a download', LicenceService::get_licence_status_message( '' ) );
+	}
+
 	private function service(): LicenceService {
 		$service = new LicenceService();
 		$service->setLogger( new NullLogger() );
