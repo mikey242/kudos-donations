@@ -96,29 +96,15 @@
 			"find vendor -type d \\( -iname 'test' -o -iname 'tests' \\) -prune -exec rm -rf '{}' +",
 			"php -r \"file_put_contents('vendor/dompdf/dompdf/lib/fonts/installed-fonts.dist.json', json_encode(['sans-serif' => ['normal' => 'Helvetica', 'bold' => 'Helvetica-Bold', 'italic' => 'Helvetica-Oblique', 'bold_italic' => 'Helvetica-BoldOblique']], JSON_PRETTY_PRINT));\""
 		],
-		"remove-from-vendor": [
-			"rm -rf vendor/dompdf vendor/friendsofphp vendor/laminas vendor/masterminds vendor/mollie vendor/monolog vendor/sabberworm vendor/stripe vendor/symfony/config vendor/symfony/dependency-injection vendor/symfony/filesystem vendor/symfony/proxy-manager-bridge vendor/symfony/service-contracts vendor/twig vendor/psr vendor/nyholm",
-			"sed -i -E \"\\#'/(dompdf|friendsofphp|laminas|masterminds|mollie|monolog|nyholm|psr|sabberworm|stripe|symfony/(config|dependency-injection|filesystem|proxy-manager-bridge|service-contracts)|twig)['/]#d\" vendor/composer/autoload_*.php"
-		],
 		"post-install-cmd": [
 			"@clean-unused-files",
-			"@prefix-dependencies",
-			"@remove-from-vendor"
+			"@prefix-dependencies"
 		],
 		"post-update-cmd": [
 			"@clean-unused-files",
-			"@prefix-dependencies",
-			"@remove-from-vendor"
+			"@prefix-dependencies"
 		],
-		"prefix-dependencies": [
-			"rm -rf third-party/vendor",
-			"php-scoper add-prefix --output-dir=./third-party/vendor --force --quiet",
-			"echo '{ \"autoload\": { \"classmap\": [\"vendor/\"] } }' > ./third-party/composer.json",
-			"@composer dump-autoload --working-dir ./third-party --no-dev --classmap-authoritative",
-			"cp vendor/composer/InstalledVersions.php third-party/vendor/composer/InstalledVersions.php && cp vendor/composer/installed.php third-party/vendor/composer/installed.php",
-			"sed -i'.bak' -e 's/Composer\\\\Autoload/IseardMedia\\\\Kudos\\\\ThirdParty\\\\Composer\\\\Autoload/' -e 's/Composer\\\\\\\\InstalledVersions/IseardMedia\\\\\\\\Kudos\\\\\\\\ThirdParty\\\\\\\\Composer\\\\\\\\InstalledVersions/g' -e 's/^namespace Composer;$/namespace IseardMedia\\\\Kudos\\\\ThirdParty\\\\Composer;/' third-party/vendor/composer/*.php && rm -rf third-party/vendor/composer/*.php.bak",
-			"php -r \"\\$map=require 'third-party/vendor/composer/autoload_classmap.php';\\$missing=array_filter(\\$map,fn(\\$f)=>!file_exists(\\$f));if(\\$missing){echo 'Missing scoped files:\\n'.implode(\\\"\\n\\\",array_keys(\\$missing)).\\\"\\n\\\";exit(1);}if(!isset(\\$map['IseardMedia\\\\\\\\Kudos\\\\\\\\ThirdParty\\\\\\\\Symfony\\\\\\\\Component\\\\\\\\DependencyInjection\\\\\\\\ContainerBuilder'])){echo 'Scoped classmap is incomplete ('.count(\\$map).' classes)'.PHP_EOL;exit(1);}\""
-		]
+		"prefix-dependencies": "bash bin/prefix-dependencies.sh"
 	},
 	"autoload": {
 		"psr-4": {
