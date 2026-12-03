@@ -132,6 +132,9 @@ For general information on how to use shortcodes, please visit [this page](https
 
 == Changelog ==
 
+= 4.4.3 =
+* Licence status improvements
+
 = 4.4.2 =
 * It's now possible to update a donor's email address (debug mode needs to be enabled first) which also updates it with the payment provider too
 * Fix potential Psr namespace conflicts by scoping Psr to Kudos
