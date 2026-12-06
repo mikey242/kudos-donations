@@ -39,8 +39,6 @@ use IseardMedia\Kudos\Provider\PaymentProvider\DemoPaymentProvider;
 use IseardMedia\Kudos\Provider\PaymentProvider\PaymentProviderFactory;
 use IseardMedia\Kudos\Provider\PaymentProvider\PaymentProviderInterface;
 use IseardMedia\Kudos\Service\EncryptionService;
-use IseardMedia\Kudos\Service\PDFService;
-use IseardMedia\Kudos\ThirdParty\Dompdf\Dompdf;
 use IseardMedia\Kudos\ThirdParty\Mollie\Api\MollieApiClient;
 use IseardMedia\Kudos\ThirdParty\Monolog\Formatter\JsonFormatter;
 use IseardMedia\Kudos\ThirdParty\Monolog\Handler\FingersCrossedHandler;
@@ -50,7 +48,6 @@ use IseardMedia\Kudos\ThirdParty\Monolog\Processor\IntrospectionProcessor;
 use IseardMedia\Kudos\ThirdParty\Monolog\Processor\PsrLogMessageProcessor;
 use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareInterface;
 use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
-use IseardMedia\Kudos\ThirdParty\Stripe\StripeClient;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use function IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
@@ -127,11 +124,8 @@ return static function ( ContainerConfigurator $container_configurator ): void {
 		->call( 'pushProcessor', [ service( PsrLogMessageProcessor::class ) ] )
 		->call( 'pushProcessor', [ service( IntrospectionProcessor::class ) ] );
 
-	// Enable Lazy loading for specific services/libraries.
-	$services->set( Dompdf::class )->lazy();
-	$services->set( MollieApiClient::class )->lazy();
-	$services->set( StripeClient::class )->lazy();
-	$services->set( PDFService::class )->lazy();
+	// Outside the loaded namespace, so registered for MolliePaymentProvider to be autowired with.
+	$services->set( MollieApiClient::class );
 
 	// Configure repositories.
 	$services->set( TransactionRepository::class )

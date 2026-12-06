@@ -13,7 +13,6 @@ use IseardMedia\Kudos\Domain\Repository\TransactionRepository;
 use IseardMedia\Kudos\Service\PDFService;
 use IseardMedia\Kudos\Service\TemplateService;
 use IseardMedia\Kudos\Provider\PaymentProvider\MolliePaymentProvider;
-use IseardMedia\Kudos\ThirdParty\Dompdf\Dompdf;
 use IseardMedia\Kudos\ThirdParty\Monolog\Logger;
 use WP_REST_Request;
 use WP_REST_Server;
@@ -30,11 +29,10 @@ class ReceiptTest extends BaseTestCase {
 
 		// Create PDFService dependencies
 		$templates = $this->createMock( TemplateService::class );
-		$dompdf = $this->createMock( Dompdf::class );
 		$logger = $this->createMock( Logger::class );
 
 		// Use PDFService to initialize required directories.
-		$pdf = new PDFService( $templates, $dompdf );
+		$pdf = new PDFService( $templates );
 		$pdf->setLogger( $logger );
 		$pdf->on_plugin_activation();
 

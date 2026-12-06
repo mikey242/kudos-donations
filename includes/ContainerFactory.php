@@ -16,7 +16,6 @@ use IseardMedia\Kudos\Notice\Notice;
 use IseardMedia\Kudos\Notice\NoticeManager;
 use IseardMedia\Kudos\Service\CacheService;
 use IseardMedia\Kudos\ThirdParty\Psr\Container\ContainerInterface;
-use IseardMedia\Kudos\ThirdParty\Symfony\Bridge\ProxyManager\LazyProxy\PhpDumper\ProxyDumper;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\Config\FileLocator;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\ContainerBuilder;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Dumper\PhpDumper;
@@ -174,7 +173,6 @@ class ContainerFactory {
 	 */
 	private function dump_container( ContainerBuilder $builder, string $path ): void {
 		$dumper = new PhpDumper( $builder );
-		$dumper->setProxyDumper( new ProxyDumper() );
 		/** @var string $dump */
 		$dump = $dumper->dump( [ 'class' => 'KudosContainer' ] );
 

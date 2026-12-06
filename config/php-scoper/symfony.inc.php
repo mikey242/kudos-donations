@@ -9,7 +9,6 @@ use Isolated\Symfony\Component\Finder\Finder;
  *   symfony/config                  — FileLocator used by PhpFileLoader
  *   symfony/dependency-injection    — ContainerBuilder, PhpDumper, PhpFileLoader, ServiceLocator
  *   symfony/filesystem              — transitive dep of symfony/config
- *   symfony/proxy-manager-bridge   — ProxyDumper for lazy service generation
  *   symfony/service-contracts       — ServiceLocatorTrait, ResetInterface, etc.
  *
  * The full DI package is required because the container is compiled at runtime
@@ -27,7 +26,6 @@ return [
 					'symfony/config/',
 					'symfony/dependency-injection/',
 					'symfony/filesystem/',
-					'symfony/proxy-manager-bridge/',
 					'symfony/service-contracts/',
 				]
 			)
@@ -69,21 +67,6 @@ return [
 			return str_replace(
 				'    public function getParameter(string $name)',
 				'    public function getParameter(string $name): \UnitEnum|array|string|int|float|bool|null',
-				$content
-			);
-		},
-
-		/**
-		 * Rewrite the ProxyManager type hint inside ProxyDumper's heredoc string.
-		 */
-		static function ( string $filePath, string $prefix, string $content ): string {
-			if ( false === strpos( $filePath, 'proxy-manager-bridge/LazyProxy/PhpDumper/ProxyDumper.php' ) ) {
-				return $content;
-			}
-			$escaped = str_replace( '\\', '\\\\', $prefix );
-			return str_replace(
-				'\\\\ProxyManager\\\\Proxy\\\\LazyLoadingInterface',
-				'\\\\' . $escaped . '\\\\ProxyManager\\\\Proxy\\\\LazyLoadingInterface',
 				$content
 			);
 		},

@@ -31,7 +31,6 @@
 		"symfony/dependency-injection": "^5.4",
 		"symfony/polyfill-ctype": "^1.31",
 		"symfony/polyfill-mbstring": "^1.31",
-		"symfony/proxy-manager-bridge": "^5.4",
 		"woocommerce/action-scheduler": "^4.0"
 	},
 	"require-dev": {

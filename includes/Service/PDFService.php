@@ -26,20 +26,22 @@ class PDFService implements ActivationAwareInterface, LoggerAwareInterface {
 
 	public const INVOICE_DIR = KUDOS_STORAGE_DIR . 'invoices/';
 	private const FONTS_DIR  = KUDOS_CACHE_DIR . 'fonts/';
-	private Dompdf $pdf;
 	private TemplateService $templates;
 
 	/**
 	 * Pdf constructor.
 	 *
 	 * @param TemplateService $templates TemplateService.
-	 * @param Dompdf      $pdf PDF generator.
 	 */
-	public function __construct( TemplateService $templates, Dompdf $pdf ) {
-
+	public function __construct( TemplateService $templates ) {
 		$this->templates = $templates;
+	}
 
-		// Config DomPdf.
+	/**
+	 * Creates a configured Dompdf. Built per PDF rather than in the constructor: ReceiptService,
+	 * which holds this service, is built on every request.
+	 */
+	private function create_dompdf(): Dompdf {
 		$options = new Options();
 		$options->setIsRemoteEnabled( true );
 		$options->setDefaultFont( 'sans-serif' );
@@ -48,8 +50,8 @@ class PDFService implements ActivationAwareInterface, LoggerAwareInterface {
 		$options->setFontHeightRatio( 1 );
 		$options->setIsFontSubsettingEnabled( true );
 		$options->setDefaultPaperSize( 'A4' );
-		$pdf->setOptions( $options );
-		$this->pdf = $pdf;
+
+		return new Dompdf( $options );
 	}
 
 	/**
@@ -135,7 +137,7 @@ class PDFService implements ActivationAwareInterface, LoggerAwareInterface {
 		}
 
 		try {
-			$dompdf = $this->pdf;
+			$dompdf = $this->create_dompdf();
 			$dompdf->loadHtml(
 				$this->templates->render( $template, $data )
 			);
