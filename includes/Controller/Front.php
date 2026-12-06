@@ -112,11 +112,7 @@ class Front extends AbstractRegistrable implements HasSettingsInterface {
 			);
 		}
 		foreach ( self::SCRIPT_HANDLES as $handle ) {
-			wp_set_script_translations(
-				$handle,
-				'kudos-donations',
-				\dirname( plugin_dir_path( __FILE__ ), 2 ) . '/languages'
-			);
+			wp_set_script_translations( $handle, 'kudos-donations' );
 		}
 
 		// Attach window.kudos only when one of our scripts is about to print, however it was

@@ -46,7 +46,6 @@ class Plugin implements LoggerAwareInterface {
 	 * Initialize the services.
 	 */
 	public function on_plugin_loaded(): void {
-		$this->setup_localization();
 		add_action(
 			'init',
 			function (): void {
@@ -82,18 +81,6 @@ class Plugin implements LoggerAwareInterface {
 	 * Act on plugin uninstall.
 	 */
 	public function on_plugin_uninstall(): void {}
-
-	/**
-	 * Loading our plugin's text domain and letting WordPress know where to find its translations.
-	 */
-	private function setup_localization(): void {
-		add_action(
-			'init',
-			static function (): void {
-				load_plugin_textdomain( 'kudos-donations', false, \dirname( plugin_basename( __FILE__ ), 2 ) . '/languages' );
-			}
-		);
-	}
 
 	/**
 	 * Register the plugin.

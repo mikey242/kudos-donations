@@ -58,7 +58,7 @@ abstract class AbstractReactSubPage extends AbstractAdminPage implements HasCall
 				true
 			);
 
-			wp_set_script_translations( self::SCRIPT_HANDLE, 'kudos-donations', \dirname( plugin_dir_path( __FILE__ ), 2 ) . '/languages' );
+			wp_set_script_translations( self::SCRIPT_HANDLE, 'kudos-donations' );
 
 			Localization::add_admin( 'codeEditor', $settings );
 			Localization::add_admin( 'demoMode', KUDOS_DEMO_MODE );
