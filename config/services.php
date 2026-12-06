@@ -19,6 +19,7 @@ use IseardMedia\Kudos\Container\Handler\RegistrableHandler;
 use IseardMedia\Kudos\Container\Handler\SettingsHandler;
 use IseardMedia\Kudos\Container\Handler\UpgradeHandler;
 use IseardMedia\Kudos\Container\HasSettingsInterface;
+use IseardMedia\Kudos\Container\LazyLogger;
 use IseardMedia\Kudos\Container\Registrable;
 use IseardMedia\Kudos\Container\UpgradeAwareInterface;
 use IseardMedia\Kudos\Domain\Repository\CampaignRepository;
@@ -49,6 +50,7 @@ use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerAwareInterface;
 use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use function IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\service;
+use function IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\service_closure;
 use function IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 use function IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
 
@@ -117,11 +119,16 @@ return static function ( ContainerConfigurator $container_configurator ): void {
 		->call( 'setFormatter', [ service( JsonFormatter::class ) ] );
 	$services->set( FingersCrossedHandler::class )
 		->args( [ service( RotatingFileHandler::class ), Logger::ERROR, 0, true, true, KUDOS_DEBUG ? Logger::DEBUG : Logger::INFO ] );
-	$services->set( LoggerInterface::class, Logger::class )
+	$services->set( Logger::class )
 		->args( [ 'kudos_donations' ] )
 		->call( 'pushHandler', [ service( FingersCrossedHandler::class ) ] )
 		->call( 'pushProcessor', [ service( PsrLogMessageProcessor::class ) ] )
 		->call( 'pushProcessor', [ service( IntrospectionProcessor::class ) ] );
+
+	// Services get a LazyLogger, so Monolog is only built when something is logged.
+	$services->set( LazyLogger::class )
+		->args( [ service_closure( Logger::class ) ] );
+	$services->alias( LoggerInterface::class, LazyLogger::class );
 
 	// Configure repositories.
 	$services->set( TransactionRepository::class )

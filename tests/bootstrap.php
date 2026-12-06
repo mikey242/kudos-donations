@@ -8,7 +8,6 @@ use IseardMedia\Kudos\Helper\Utils;
 use IseardMedia\Kudos\ThirdParty\Monolog\Handler\StreamHandler;
 use IseardMedia\Kudos\ThirdParty\Monolog\Logger;
 use IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
-use IseardMedia\Kudos\ThirdParty\Psr\Log\LoggerInterface;
 use function IseardMedia\Kudos\ThirdParty\Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 const FS_METHOD = 'direct';
@@ -63,7 +62,7 @@ tests_add_filter(
 	static function ( ServicesConfigurator $services ): void {
 		$services->set( 'kudos.test_logger_handler', StreamHandler::class )
 			->args( [ 'php://stdout', Logger::ERROR ] );
-		$services->get( LoggerInterface::class )
+		$services->get( Logger::class )
 			->call( 'pushHandler', [ service( 'kudos.test_logger_handler' ) ] );
 	}
 );
