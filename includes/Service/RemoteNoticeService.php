@@ -49,7 +49,7 @@ class RemoteNoticeService extends AbstractRegistrable implements HasSettingsInte
 	 * Sets the feed URL, overridable via env for local development (mirrors LicenceService).
 	 */
 	public function __construct() {
-		$base_domain    = $_ENV['API_SERVER_URL'] ?? 'https://kudosdonations.com';
+		$base_domain    = $_ENV['KUDOS_API_SERVER_URL'] ?? 'https://kudosdonations.com';
 		$this->feed_url = $base_domain . '/wp-json/kudos-licence/v1/notices';
 	}
 

@@ -26,7 +26,6 @@ use IseardMedia\Kudos\Notice\Notice;
 use IseardMedia\Kudos\Notice\NoticeManager;
 use IseardMedia\Kudos\Service\CacheService;
 use IseardMedia\Kudos\Service\CompatibilityService;
-use Symfony\Component\Dotenv\Dotenv;
 
 // If this file is called directly, abort.
 if ( ! \defined( 'WPINC' ) ) {
@@ -60,31 +59,23 @@ if ( ! Autoloader::init() ) {
 	return;
 }
 
-// Load the environment variables.
-$dotenv = new Dotenv();
-try {
-	$dotenv->load( __DIR__ . '/.env' );
-} catch ( \Exception $e ) {
+// Development only: .env is not shipped.
+$dev_env = __DIR__ . '/includes-dev/env.php';
+if ( file_exists( $dev_env ) ) {
+	require_once $dev_env;
+}
+
+if ( empty( $_ENV['KUDOS_APP_ENV'] ) ) {
 	$_ENV['KUDOS_APP_ENV'] = 'production';
 }
 
-// Set the environment as production if not specified.
-if ( ! isset( $_ENV['KUDOS_APP_ENV'] ) || '' === $_ENV['KUDOS_APP_ENV'] ) {
-	$_ENV['KUDOS_APP_ENV'] = 'production';
-}
+// Read at runtime by %env()% in config/services.php, so the compiled container doesn't bake in the path.
+$_ENV['KUDOS_STORAGE_DIR'] = KUDOS_STORAGE_DIR;
 
 // Action Scheduler.
 if ( file_exists( KUDOS_PLUGIN_DIR . 'vendor/woocommerce/action-scheduler/action-scheduler.php' ) ) {
 	include KUDOS_PLUGIN_DIR . 'vendor/woocommerce/action-scheduler/action-scheduler.php';
 }
-
-// Add additional env variables based on WordPress environment.
-$dotenv->populate(
-	[
-		'KUDOS_STORAGE_DIR' => KUDOS_STORAGE_DIR,
-	],
-	true
-);
 
 // Define constant for easily accessing environment.
 \define( 'KUDOS_APP_ENV', sanitize_text_field( $_ENV['KUDOS_APP_ENV'] ) );

@@ -133,6 +133,7 @@ For general information on how to use shortcodes, please visit [this page](https
 == Changelog ==
 
 = 4.4.3 =
+* Remove unused symfony/dotenv library
 * Licence status improvements
 
 = 4.4.2 =

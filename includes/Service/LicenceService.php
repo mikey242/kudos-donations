@@ -37,7 +37,7 @@ class LicenceService extends AbstractRegistrable implements HasSettingsInterface
 	 * Plugin licence constructor. Sets licence server URL based on presence of ENV_VAR.
 	 */
 	public function __construct() {
-		$this->base_domain = $_ENV['API_SERVER_URL'] ?? 'https://kudosdonations.com';
+		$this->base_domain = $_ENV['KUDOS_API_SERVER_URL'] ?? 'https://kudosdonations.com';
 		$this->base_path   = '/wp-json/kudos-licence/v1';
 		$this->base_url    = $this->base_domain . $this->base_path;
 	}
