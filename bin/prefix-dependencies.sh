@@ -25,8 +25,7 @@ required_class='Symfony\Component\DependencyInjection\ContainerBuilder'
 #   laminas/laminas-code      — its ReflectionEnum polyfill aliases a global class below PHP 8.1
 #   sabberworm/php-css-parser — deprecated class aliases
 #   stripe/stripe-php         — a PHP version check the plugin header already makes
-#   twig/twig                 — deprecated global function wrappers
-skip_files_autoload='laminas/laminas-code sabberworm/php-css-parser stripe/stripe-php twig/twig'
+skip_files_autoload='laminas/laminas-code sabberworm/php-css-parser stripe/stripe-php'
 
 # --------------------------------------------------------------------------------------
 

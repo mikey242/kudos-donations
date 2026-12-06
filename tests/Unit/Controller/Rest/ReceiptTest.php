@@ -11,7 +11,7 @@ use IseardMedia\Kudos\Domain\Entity\TransactionEntity;
 use IseardMedia\Kudos\Domain\Repository\DonorRepository;
 use IseardMedia\Kudos\Domain\Repository\TransactionRepository;
 use IseardMedia\Kudos\Service\PDFService;
-use IseardMedia\Kudos\Service\TwigService;
+use IseardMedia\Kudos\Service\TemplateService;
 use IseardMedia\Kudos\Provider\PaymentProvider\MolliePaymentProvider;
 use IseardMedia\Kudos\ThirdParty\Dompdf\Dompdf;
 use IseardMedia\Kudos\ThirdParty\Monolog\Logger;
@@ -29,12 +29,12 @@ class ReceiptTest extends BaseTestCase {
 		parent::set_up();
 
 		// Create PDFService dependencies
-		$twig   = $this->createMock( TwigService::class );
+		$templates = $this->createMock( TemplateService::class );
 		$dompdf = $this->createMock( Dompdf::class );
 		$logger = $this->createMock( Logger::class );
 
 		// Use PDFService to initialize required directories.
-		$pdf = new PDFService( $twig, $dompdf );
+		$pdf = new PDFService( $templates, $dompdf );
 		$pdf->setLogger( $logger );
 		$pdf->on_plugin_activation();
 

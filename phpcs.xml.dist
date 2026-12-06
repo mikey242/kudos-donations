@@ -63,6 +63,14 @@
 	</rule>
 
 	<rule ref="VariableAnalysis.CodeAnalysis.VariableAnalysis"/>
+	<!-- Templates get $data from TemplateService::render(). -->
+	<rule ref="VariableAnalysis.CodeAnalysis.VariableAnalysis.UndefinedVariable">
+		<exclude-pattern>*/templates/*</exclude-pattern>
+	</rule>
+	<!-- Templates are email and PDF documents, not WordPress pages: nothing to enqueue into. -->
+	<rule ref="WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet">
+		<exclude-pattern>*/templates/*</exclude-pattern>
+	</rule>
 
 	<!-- Check for cross-version support for PHP 7.4 and higher. -->
 	<config name="testVersion" value="7.4-"/>

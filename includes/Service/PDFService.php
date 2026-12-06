@@ -27,17 +27,17 @@ class PDFService implements ActivationAwareInterface, LoggerAwareInterface {
 	public const INVOICE_DIR = KUDOS_STORAGE_DIR . 'invoices/';
 	private const FONTS_DIR  = KUDOS_CACHE_DIR . 'fonts/';
 	private Dompdf $pdf;
-	private TwigService $twig;
+	private TemplateService $templates;
 
 	/**
 	 * Pdf constructor.
 	 *
-	 * @param TwigService $twig TwigService.
+	 * @param TemplateService $templates TemplateService.
 	 * @param Dompdf      $pdf PDF generator.
 	 */
-	public function __construct( TwigService $twig, Dompdf $pdf ) {
+	public function __construct( TemplateService $templates, Dompdf $pdf ) {
 
-		$this->twig = $twig;
+		$this->templates = $templates;
 
 		// Config DomPdf.
 		$options = new Options();
@@ -137,7 +137,7 @@ class PDFService implements ActivationAwareInterface, LoggerAwareInterface {
 		try {
 			$dompdf = $this->pdf;
 			$dompdf->loadHtml(
-				$this->twig->render( $template, $data )
+				$this->templates->render( $template, $data )
 			);
 
 			$dompdf->render();

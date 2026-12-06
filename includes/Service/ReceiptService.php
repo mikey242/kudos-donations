@@ -170,6 +170,6 @@ class ReceiptService extends AbstractRegistrable implements HasSettingsInterface
 
 		$this->logger->debug( 'Generating new receipt.', [ 'file' => $file ] );
 
-		return $this->pdf->generate( $file, 'pdf/receipt.html.twig', $data );
+		return $this->pdf->generate( $file, 'pdf/receipt.php', $data );
 	}
 }

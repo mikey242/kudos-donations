@@ -130,7 +130,7 @@ class MailerService extends AbstractRegistrable implements HasSettingsInterface 
 			$campaign_name = $campaign ? $campaign->title : '';
 		}
 
-		// Create array of variables for use in twig template.
+		// Create array of variables for use in the email template.
 		$args = [
 			'name'          => $donor->name ?? '',
 			'date'          => get_date_from_gmt( $transaction->created_at ),

@@ -90,11 +90,6 @@ class Admin extends AbstractRegistrable {
 						}
 					}
 					break;
-				case 'kudos_clear_twig_cache':
-					if ( wp_verify_nonce( $nonce, 'kudos_clear_twig_cache' ) ) {
-						CacheService::recursively_clear_cache( 'twig' );
-					}
-					break;
 				case 'kudos_clear_container_cache':
 					if ( wp_verify_nonce( $nonce, 'kudos_clear_container_cache' ) ) {
 						CacheService::recursively_clear_cache( 'container' );

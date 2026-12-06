@@ -128,12 +128,6 @@ class DebugAdminPage extends AbstractAdminPage implements HasCallbackInterface, 
 
 					<h2>Cache actions</h2>
 					<form action="" method='post' style="display: inline">
-						<?php wp_nonce_field( 'kudos_clear_twig_cache' ); ?>
-						<?php submit_button( __( 'Clear twig cache', 'kudos-donations' ), 'secondary', 'kudos_action', false, [ 'data-confirm' => esc_attr__( 'Are you sure you want to clear twig cache?', 'kudos-donations' ) ] ); ?>
-						<input type="hidden" name="kudos_action" value="kudos_clear_twig_cache" />
-					</form>
-
-					<form action="" method='post' style="display: inline">
 						<?php wp_nonce_field( 'kudos_clear_container_cache' ); ?>
 						<?php submit_button( __( 'Clear container cache', 'kudos-donations' ), 'secondary', 'kudos_action', false, [ 'data-confirm' => esc_attr__( 'Are you sure you want to clear container cache?', 'kudos-donations' ) ] ); ?>
 						<input type="hidden" name="kudos_action" value="kudos_clear_container_cache" />

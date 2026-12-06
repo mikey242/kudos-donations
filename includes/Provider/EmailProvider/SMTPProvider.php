@@ -13,7 +13,7 @@ namespace IseardMedia\Kudos\Provider\EmailProvider;
 
 use IseardMedia\Kudos\Enum\FieldType;
 use IseardMedia\Kudos\Provider\AbstractProvider;
-use IseardMedia\Kudos\Service\TwigService;
+use IseardMedia\Kudos\Service\TemplateService;
 use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\PHPMailer;
 use WP_Error;
@@ -25,9 +25,9 @@ class SMTPProvider extends AbstractProvider implements EmailProviderInterface {
 	public const SETTING_EMAIL_BCC               = '_kudos_email_bcc';
 	public const SETTING_SMTP_PASSWORD           = '_kudos_smtp_password';
 	public const SETTING_SMTP_PASSWORD_ENCRYPTED = '_kudos_smtp_password_encrypted';
-	private const TEMPLATE_RECEIPT               = 'emails/receipt.html.twig';
-	private const TEMPLATE_MESSAGE               = 'emails/message.html.twig';
-	private TwigService $twig;
+	private const TEMPLATE_RECEIPT               = 'emails/receipt.php';
+	private const TEMPLATE_MESSAGE               = 'emails/message.php';
+	private TemplateService $templates;
 	private bool $enable_custom_smtp  = false;
 	private string $bcc               = '';
 	private array $custom_smtp_config = [];
@@ -35,10 +35,10 @@ class SMTPProvider extends AbstractProvider implements EmailProviderInterface {
 	/**
 	 * Mailer constructor.
 	 *
-	 * @param TwigService $twig Twig service.
+	 * @param TemplateService $templates Template service.
 	 */
-	public function __construct( TwigService $twig ) {
-		$this->twig = $twig;
+	public function __construct( TemplateService $templates ) {
+		$this->templates = $templates;
 	}
 
 	/**
@@ -165,8 +165,7 @@ class SMTPProvider extends AbstractProvider implements EmailProviderInterface {
 	 * @param string $message Message body.
 	 */
 	public function send_message( string $email, string $header, string $message ): bool {
-		$twig = $this->twig;
-		$body = $twig->render(
+		$body = $this->templates->render(
 			self::TEMPLATE_MESSAGE,
 			[
 				'header'  => $header,
@@ -209,7 +208,7 @@ class SMTPProvider extends AbstractProvider implements EmailProviderInterface {
 		);
 
 		// Generate email body from args.
-		$body = $this->twig->render( self::TEMPLATE_RECEIPT, $args );
+		$body = $this->templates->render( self::TEMPLATE_RECEIPT, $args );
 
 		if ( null === $body ) {
 			return false;
