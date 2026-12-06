@@ -133,6 +133,11 @@ For general information on how to use shortcodes, please visit [this page](https
 == Changelog ==
 
 = 4.4.3 =
+* Emails and PDF receipts are now built with plain PHP templates instead of Twig, making the plugin smaller. The `kudos_twig_template_paths` filter has been removed
+* Fix regenerating several receipts at once, where each PDF also contained the receipts generated before it
+* Fix the donation date missing from the receipt email's preview text
+* Faster page loads: the Mollie and logging libraries are now only loaded when they are used
+* Translations now always come from the WordPress.org language packs
 * Remove symfony's unused lazy proxy framework
 * Remove unused symfony/dotenv library
 * Licence status improvements
