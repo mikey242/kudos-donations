@@ -133,6 +133,7 @@ For general information on how to use shortcodes, please visit [this page](https
 == Changelog ==
 
 = 4.4.3 =
+* Remove symfony's unused lazy proxy framework
 * Remove unused symfony/dotenv library
 * Licence status improvements
 
