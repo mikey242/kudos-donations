@@ -329,11 +329,11 @@ class MolliePaymentProviderTest extends BaseTestCase {
 	private function create_vendor(MockMollieClient $client): MolliePaymentProvider {
 		$logger = $this->createMock(LoggerInterface::class);
 		$vendor = new MolliePaymentProvider(
-			$client,
 			$this->get_from_container(CampaignRepository::class),
 			$this->get_from_container(TransactionRepository::class),
 			$this->get_from_container(DonorRepository::class),
-			$this->get_from_container(SubscriptionRepository::class)
+			$this->get_from_container(SubscriptionRepository::class),
+			$client
 		);
 		$vendor->setLogger($logger);
 		// The lazy client reads (and would decrypt) the stored key on first use, so wire

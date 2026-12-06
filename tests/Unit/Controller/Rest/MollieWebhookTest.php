@@ -40,11 +40,11 @@ class MollieWebhookTest extends BaseTestCase {
 		$subscription_repository = $this->get_from_container(SubscriptionRepository::class);
 
 		$this->provider = new MolliePaymentProvider(
-			$this->api_mock,
 			$this->campaign_repository,
 			$this->transaction_repository,
 			$donor_repository,
-			$subscription_repository
+			$subscription_repository,
+			$this->api_mock
 		);
 		$this->provider->setLogger($logger);
 		// The lazy client reads (and would decrypt) the stored key on first use, so wire

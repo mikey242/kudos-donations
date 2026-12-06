@@ -39,7 +39,6 @@ use IseardMedia\Kudos\Provider\PaymentProvider\DemoPaymentProvider;
 use IseardMedia\Kudos\Provider\PaymentProvider\PaymentProviderFactory;
 use IseardMedia\Kudos\Provider\PaymentProvider\PaymentProviderInterface;
 use IseardMedia\Kudos\Service\EncryptionService;
-use IseardMedia\Kudos\ThirdParty\Mollie\Api\MollieApiClient;
 use IseardMedia\Kudos\ThirdParty\Monolog\Formatter\JsonFormatter;
 use IseardMedia\Kudos\ThirdParty\Monolog\Handler\FingersCrossedHandler;
 use IseardMedia\Kudos\ThirdParty\Monolog\Handler\RotatingFileHandler;
@@ -123,9 +122,6 @@ return static function ( ContainerConfigurator $container_configurator ): void {
 		->call( 'pushHandler', [ service( FingersCrossedHandler::class ) ] )
 		->call( 'pushProcessor', [ service( PsrLogMessageProcessor::class ) ] )
 		->call( 'pushProcessor', [ service( IntrospectionProcessor::class ) ] );
-
-	// Outside the loaded namespace, so registered for MolliePaymentProvider to be autowired with.
-	$services->set( MollieApiClient::class );
 
 	// Configure repositories.
 	$services->set( TransactionRepository::class )

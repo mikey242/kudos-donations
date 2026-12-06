@@ -63,18 +63,20 @@ class MolliePaymentProvider extends AbstractPaymentProvider {
 	/**
 	 * Mollie constructor.
 	 *
-	 * @param MollieApiClient        $api_client Used to communicate with Mollie.
 	 * @param CampaignRepository     $campaign_repository The campaign repository.
 	 * @param TransactionRepository  $transaction_repository The transaction repository.
 	 * @param DonorRepository        $donor_repository The donor repository.
 	 * @param SubscriptionRepository $subscription_repository The subscription repository.
+	 * @param MollieApiClient|null   $api_client Used to communicate with Mollie; built on first use when null.
 	 */
-	public function __construct( MollieApiClient $api_client, CampaignRepository $campaign_repository, TransactionRepository $transaction_repository, DonorRepository $donor_repository, SubscriptionRepository $subscription_repository ) {
-		$this->api_client              = $api_client;
+	public function __construct( CampaignRepository $campaign_repository, TransactionRepository $transaction_repository, DonorRepository $donor_repository, SubscriptionRepository $subscription_repository, ?MollieApiClient $api_client = null ) {
 		$this->campaign_repository     = $campaign_repository;
 		$this->transaction_repository  = $transaction_repository;
 		$this->donor_repository        = $donor_repository;
 		$this->subscription_repository = $subscription_repository;
+		if ( $api_client ) {
+			$this->api_client = $api_client;
+		}
 	}
 
 	/**
@@ -133,6 +135,9 @@ class MolliePaymentProvider extends AbstractPaymentProvider {
 	 * @return bool True when a usable key was set, false otherwise.
 	 */
 	private function configure_client( ?string $mode = null ): bool {
+		if ( ! isset( $this->api_client ) ) {
+			$this->api_client = new MollieApiClient();
+		}
 		if ( ! $this->user_agent_set ) {
 			$this->set_user_agent();
 			$this->user_agent_set = true;
@@ -202,7 +207,7 @@ class MolliePaymentProvider extends AbstractPaymentProvider {
 		// Validate key format before saving. Mollie throws if the key prefix or
 		// length is wrong, which would crash the site on subsequent page loads.
 		try {
-			$this->api_client->setApiKey( $value );
+			( new MollieApiClient() )->setApiKey( $value );
 		} catch ( Exception $e ) {
 			$this->get_logger()->error( 'Invalid Mollie API key: ' . $e->getMessage() );
 			return $_old_value;
