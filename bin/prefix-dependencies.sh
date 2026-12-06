@@ -6,8 +6,6 @@
 # that no longer exist whenever another plugin autoloads its own copy.
 #
 # Runs after composer install/update. Requires php-scoper on the PATH.
-#
-# Kudos Donations and Kudos Donations Plus share this script: only the settings differ.
 
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
