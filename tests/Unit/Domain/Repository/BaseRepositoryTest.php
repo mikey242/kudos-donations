@@ -319,6 +319,25 @@ class BaseRepositoryTest extends BaseTestCase {
 	}
 
 	/**
+	 * Rows that tie on the sort column are ordered by id in the same direction, so paging
+	 * through them returns every row exactly once.
+	 */
+	public function test_query_pages_through_ties_without_repeats(): void {
+		$ids = [];
+		for ( $i = 0; $i < 6; $i++ ) {
+			$ids[] = $this->repository->insert( new DonorEntity( [ 'title' => 'Same', 'email' => "tie$i@example.com" ] ) );
+		}
+
+		$paged = [];
+		for ( $offset = 0; $offset < 6; $offset += 2 ) {
+			$page  = $this->repository->query( [ 'orderby' => 'title', 'order' => 'DESC', 'limit' => 2, 'offset' => $offset ] );
+			$paged = array_merge( $paged, array_map( fn( $donor ) => $donor->id, $page ) );
+		}
+
+		$this->assertSame( array_reverse( $ids ), $paged );
+	}
+
+	/**
 	 * Test that query() silently ignores an invalid orderby column.
 	 */
 	public function test_query_ignores_invalid_orderby(): void {

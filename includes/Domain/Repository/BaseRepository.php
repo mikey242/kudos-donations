@@ -338,8 +338,6 @@ abstract class BaseRepository implements RepositoryInterface, RepositoryAwareInt
 	 * } $args
 	 */
 	public function query( array $args = [] ): array {
-		// A partial select loads only the requested columns. The id is always included, so
-		// the entity can still be identified (e.g. a related campaign in a REST response).
 		$is_partial = isset( $args['columns'] ) && [ '*' ] !== $args['columns'];
 		if ( $is_partial ) {
 			$columns         = array_filter( $args['columns'], fn( $col ) => $this->is_valid_column( $col ) );
@@ -355,6 +353,9 @@ abstract class BaseRepository implements RepositoryInterface, RepositoryAwareInt
 		if ( isset( $args['orderby'] ) && $this->is_valid_column( $args['orderby'] ) ) {
 			$order    = isset( $args['order'] ) && 'DESC' === strtoupper( $args['order'] ) ? 'DESC' : 'ASC';
 			$order_by = "ORDER BY `{$args['orderby']}` $order";
+			if ( 'id' !== $args['orderby'] ) {
+				$order_by .= ", `id` $order";
+			}
 		}
 		$limit      = $args['limit'] ?? null;
 		$offset     = $args['offset'] ?? null;
