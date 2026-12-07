@@ -43,6 +43,16 @@ class Localization {
 	}
 
 	/**
+	 * Merge values into a global array, keeping what is already there.
+	 *
+	 * @param string               $key   The key used in window.kudos.
+	 * @param array<string, mixed> $value The values to add. A key that exists is replaced.
+	 */
+	public static function merge_global( string $key, array $value ): void {
+		self::$global[ $key ] = array_merge( (array) ( self::$global[ $key ] ?? [] ), $value );
+	}
+
+	/**
 	 * Add a global value that is computed only when localization data is output, so requests
 	 * that never print a Kudos script don't pay for it.
 	 *

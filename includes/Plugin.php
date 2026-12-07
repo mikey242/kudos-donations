@@ -50,12 +50,7 @@ class Plugin implements LoggerAwareInterface {
 			'init',
 			function (): void {
 				Localization::add_global( 'env', KUDOS_APP_ENV );
-				$global                    = Localization::get_global();
-				$global['version']['base'] = KUDOS_VERSION;
-				Localization::add_global(
-					'version',
-					$global['version']
-				);
+				Localization::merge_global( 'version', [ 'base' => KUDOS_VERSION ] );
 				// Lazy: ~250 translated strings, only needed when a Kudos script is printed.
 				Localization::add_global_lazy( 'countries', [ Country::class, 'get_countries' ] );
 				Localization::add_global_lazy( 'currencies', [ Currency::class, 'get_currencies' ] );
