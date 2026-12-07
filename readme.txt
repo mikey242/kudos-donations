@@ -132,6 +132,9 @@ For general information on how to use shortcodes, please visit [this page](https
 
 == Changelog ==
 
+= 4.4.4 =
+* Fix admin table pages repeating or skipping items when sorting by a column with equal values
+
 = 4.4.3 =
 * Replace Twig with plain PHP templates for emails and receipts. The `kudos_twig_template_paths` filter has been removed
 * Fix bulk-regenerated receipts including previous receipts
