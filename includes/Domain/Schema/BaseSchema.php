@@ -49,6 +49,34 @@ abstract class BaseSchema {
 	abstract public function get_additional_column_schema(): array;
 
 	/**
+	 * Returns the translated display name of every field, keyed by field, e.g. for column
+	 * headers. Kept out of get_column_schema() on purpose: that result is cached and can be
+	 * built before translations are loaded, which would cache untranslated labels.
+	 *
+	 * @return array<string, string>
+	 */
+	public function get_field_labels(): array {
+		return array_merge(
+			[
+				'id'         => __( 'ID', 'kudos-donations' ),
+				'wp_post_id' => __( 'Post ID', 'kudos-donations' ),
+				'title'      => __( 'Title', 'kudos-donations' ),
+				'created_at' => __( 'Created', 'kudos-donations' ),
+				'updated_at' => __( 'Updated', 'kudos-donations' ),
+			],
+			$this->get_additional_field_labels()
+		);
+	}
+
+	/**
+	 * Returns the translated display names of this schema's own fields. Can also relabel a
+	 * base field, e.g. "title" as "Reference".
+	 *
+	 * @return array<string, string>
+	 */
+	abstract protected function get_additional_field_labels(): array;
+
+	/**
 	 * Cast the provided row as the types specified in get_column_schema.
 	 *
 	 * @param array $row The row to cast.

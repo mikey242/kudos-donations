@@ -63,4 +63,24 @@ class DonorSchema extends BaseSchema {
 		// Attempt to convert full name to ISO code.
 		return Country::get_iso_code_by_name( $value ) ?? '';
 	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_additional_field_labels(): array {
+		return [
+			'title'              => __( 'Reference', 'kudos-donations' ),
+			'email'              => __( 'Email', 'kudos-donations' ),
+			'mode'               => __( 'Mode', 'kudos-donations' ),
+			'name'               => __( 'Name', 'kudos-donations' ),
+			'business_name'      => __( 'Business name', 'kudos-donations' ),
+			'street'             => __( 'Street', 'kudos-donations' ),
+			'postcode'           => __( 'Postcode', 'kudos-donations' ),
+			'city'               => __( 'City', 'kudos-donations' ),
+			'country'            => __( 'Country', 'kudos-donations' ),
+			'locale'             => __( 'Language', 'kudos-donations' ),
+			'vendor'             => __( 'Payment provider', 'kudos-donations' ),
+			'vendor_customer_id' => __( 'Provider customer ID', 'kudos-donations' ),
+		];
+	}
 }

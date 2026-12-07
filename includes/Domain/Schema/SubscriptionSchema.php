@@ -33,4 +33,24 @@ class SubscriptionSchema extends BaseSchema {
 			'vendor_subscription_id' => $this->make_schema_field( FieldType::STRING, 'sanitize_text_field' ),
 		];
 	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_additional_field_labels(): array {
+		return [
+			'title'                  => __( 'Reference', 'kudos-donations' ),
+			'value'                  => __( 'Amount', 'kudos-donations' ),
+			'currency'               => __( 'Currency', 'kudos-donations' ),
+			'frequency'              => __( 'Frequency', 'kudos-donations' ),
+			'years'                  => __( 'Duration (years)', 'kudos-donations' ),
+			'status'                 => __( 'Status', 'kudos-donations' ),
+			'donor_id'               => __( 'Donor ID', 'kudos-donations' ),
+			'campaign_id'            => __( 'Campaign ID', 'kudos-donations' ),
+			'transaction_id'         => __( 'First transaction ID', 'kudos-donations' ),
+			'vendor'                 => __( 'Payment provider', 'kudos-donations' ),
+			'vendor_customer_id'     => __( 'Provider customer ID', 'kudos-donations' ),
+			'vendor_subscription_id' => __( 'Provider subscription ID', 'kudos-donations' ),
+		];
+	}
 }

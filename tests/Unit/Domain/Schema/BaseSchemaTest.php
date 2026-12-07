@@ -5,7 +5,11 @@
 
 namespace IseardMedia\Kudos\Tests\Domain\Schema;
 
+use IseardMedia\Kudos\Domain\Schema\BaseSchema;
 use IseardMedia\Kudos\Domain\Schema\CampaignSchema;
+use IseardMedia\Kudos\Domain\Schema\DonorSchema;
+use IseardMedia\Kudos\Domain\Schema\SubscriptionSchema;
+use IseardMedia\Kudos\Domain\Schema\TransactionSchema;
 use IseardMedia\Kudos\Tests\BaseTestCase;
 
 /**
@@ -18,6 +22,31 @@ class BaseSchemaTest extends BaseTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$this->schema = $this->get_from_container( CampaignSchema::class );
+	}
+
+	/**
+	 * Every field has a label and every label belongs to a field, so a new field can't be
+	 * added without one.
+	 */
+	public function test_every_field_has_a_label(): void {
+		foreach ( [ CampaignSchema::class, DonorSchema::class, SubscriptionSchema::class, TransactionSchema::class ] as $class ) {
+			/** @var BaseSchema $schema */
+			$schema = $this->get_from_container( $class );
+			$labels = $schema->get_field_labels();
+
+			$this->assertEqualsCanonicalizing( array_keys( $schema->get_column_schema() ), array_keys( $labels ), $class );
+			foreach ( $labels as $field => $label ) {
+				$this->assertNotSame( '', $label, "$class::$field" );
+			}
+		}
+	}
+
+	/**
+	 * A schema can relabel a base field.
+	 */
+	public function test_schema_can_relabel_base_field(): void {
+		$this->assertSame( 'Name', $this->schema->get_field_labels()['title'] );
+		$this->assertSame( 'ID', $this->schema->get_field_labels()['id'] );
 	}
 
 	public function test_cast_types_integer(): void {
