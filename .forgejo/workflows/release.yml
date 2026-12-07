@@ -43,6 +43,22 @@ jobs:
                   name: release
                   path: kudos-donations.zip
 
+            - name: Extract release notes from readme.txt
+              id: notes
+              run: |
+                  ver="${GITHUB_REF_NAME#v}"
+                  ver="${ver%%-*}"
+                  notes=$(awk -v h="= $ver =" '$0==h{f=1;next} /^= .* =$/{if(f)exit} f' readme.txt)
+                  if [ -z "$notes" ]; then
+                      echo "::error::No '= $ver =' section in readme.txt"
+                      exit 1
+                  fi
+                  {
+                      echo "notes<<EOF_NOTES"
+                      echo "$notes"
+                      echo "EOF_NOTES"
+                  } >> "$GITHUB_OUTPUT"
+
             - name: Publish Forgejo release
               uses: https://code.forgejo.org/actions/forgejo-release@v2
               with:
@@ -53,9 +69,7 @@ jobs:
                   tag: ${{ github.ref_name }}
                   release-dir: dist
                   prerelease: ${{ contains(github.ref_name, '-') }}
-                  release-notes: |
-                      ## What's Changed
-                      - Automatically generated release.
+                  release-notes: ${{ steps.notes.outputs.notes }}
 
     # Publishes stable tags (e.g. v4.3.0, not v4.3.0-beta1) to the WordPress.org
     # plugin directory. Needs repository secrets SVN_USERNAME and SVN_PASSWORD
