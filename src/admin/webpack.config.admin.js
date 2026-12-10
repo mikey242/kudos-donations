@@ -3,7 +3,6 @@ const commonConfig = require('../webpack.config.base');
 // eslint-disable-next-line import/no-extraneous-dependencies
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const { resolve } = require('node:path');
-const DependencyExtractionWebpackPlugin = require('@wordpress/dependency-extraction-webpack-plugin');
 // An ES module; Node 22.12+ can require() it.
 const {
 	default: dsTokenFallbacks,
@@ -46,20 +45,5 @@ const config = merge(commonConfig, {
 		],
 	},
 });
-
-/*
- * Bundle @wordpress/theme rather than using WordPress's copy, so the admin works on
- * WordPress 6.9 and 7.0: 7.0's wp-theme script has no ThemeProvider, and 6.9 has no
- * wp-theme script at all. Every other @wordpress package still comes from WordPress.
- */
-config.plugins = [
-	...config.plugins.filter(
-		(plugin) => !(plugin instanceof DependencyExtractionWebpackPlugin)
-	),
-	new DependencyExtractionWebpackPlugin({
-		requestToExternal: (request) =>
-			request === '@wordpress/theme' ? false : undefined,
-	}),
-];
 
 module.exports = config;

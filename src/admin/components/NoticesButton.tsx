@@ -41,8 +41,8 @@ export const NoticesButton = ({
 							top: '-4px',
 							right: '-4px',
 							background:
-								'var(--wpds-color-background-interactive-error-strong)',
-							color: 'var(--wpds-color-foreground-interactive-error-strong)',
+								'var(--wpds-color-background-interactive-error-strong, #cc1818)',
+							color: 'var(--wpds-color-foreground-interactive-error-strong, #f2efef)',
 							borderRadius: '50%',
 							fontSize: '10px',
 							width: '18px',

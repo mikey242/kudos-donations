@@ -26,10 +26,12 @@ const stepStateStyles: Record<
 		circleBackground: '#bbb',
 	},
 	active: {
-		background: 'var(--wpds-color-background-surface-brand)',
+		background:
+			'var(--wpds-color-background-surface-brand, color-mix(in oklch, var(--wp-admin-theme-color, #3858e9) 10%, white))',
 		circleBackground:
-			'var(--wpds-color-background-interactive-brand-strong)',
-		circleColor: 'var(--wpds-color-foreground-interactive-brand-strong)',
+			'var(--wpds-color-background-interactive-brand-strong, var(--wp-admin-theme-color, #3858e9))',
+		circleColor:
+			'var(--wpds-color-foreground-interactive-brand-strong, #fff)',
 		border: '1px solid var(--wp-admin-theme-color)',
 	},
 };
@@ -91,7 +93,8 @@ export const StepsBanner = ({
 			<div
 				style={{
 					height: '4px',
-					background: 'var(--wpds-color-background-track-neutral)',
+					background:
+						'var(--wpds-color-background-track-neutral, #dbdbdb)',
 					borderRadius: '2px 2px 0 0',
 				}}
 			>
@@ -203,7 +206,7 @@ export const StepsBanner = ({
 									textAlign: 'center',
 									margin: '1em auto 0',
 									maxWidth: '40em',
-									color: 'var(--wpds-color-foreground-content-neutral-weak)',
+									color: 'var(--wpds-color-foreground-content-neutral-weak, #6e6e6e)',
 								}}
 							>
 								{currentStep.description}
