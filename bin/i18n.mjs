@@ -7,6 +7,8 @@
  *   node bin/i18n.mjs check [locale...] Validate .i18n/*.po before importing
  *
  * Options: --branch=dev   use the Development (trunk) project instead of Stable
+ *          --readme       work on the readme.txt project instead of the plugin
+ *                         strings; files are .i18n/<locale>.readme.po
  *          --force        pull: overwrite an existing .i18n/<locale>.po
  *
  * "Open" means untranslated, fuzzy, or waiting (someone else's unapproved
@@ -41,6 +43,10 @@ const args = process.argv.slice( 2 );
 const branch =
 	args.find( ( a ) => a.startsWith( '--branch=' ) )?.split( '=' )[ 1 ] ??
 	'stable';
+const readme = args.includes( '--readme' );
+const subProject = readme ? `${ branch }-readme` : branch;
+const fileName = ( locale, suffix = '' ) =>
+	join( OUT_DIR, `${ locale }${ readme ? '.readme' : '' }${ suffix }.po` );
 const [ command, ...rest ] = args.filter( ( a ) => ! a.startsWith( '--' ) );
 const selected = rest.length ? rest : Object.keys( LOCALES );
 
@@ -51,14 +57,14 @@ for ( const l of selected ) {
 }
 
 const base = ( locale ) =>
-	`https://translate.wordpress.org/projects/${ PROJECT }/${ branch }/${ LOCALES[ locale ].path }`;
+	`https://translate.wordpress.org/projects/${ PROJECT }/${ subProject }/${ LOCALES[ locale ].path }`;
 
 // ---------------------------------------------------------------- commands
 
 async function status() {
-	console.log( `Branch: ${ branch }\n` );
+	console.log( `Project: ${ subProject }\n` );
 	const { translation_sets: sets = [] } = JSON.parse(
-		await get( `https://translate.wordpress.org/api/projects/${ PROJECT }/${ branch }/` )
+		await get( `https://translate.wordpress.org/api/projects/${ PROJECT }/${ subProject }/` )
 	);
 	const rows = [];
 	for ( const locale of selected ) {
@@ -98,7 +104,7 @@ async function pull() {
 	}
 
 	for ( const locale of selected ) {
-		const file = join( OUT_DIR, `${ locale }.po` );
+		const file = fileName( locale );
 		if ( existsSync( file ) && ! args.includes( '--force' ) ) {
 			console.log( `${ locale }: ${ file } exists, skipping (run check/import first, or --force)` );
 			continue;
@@ -151,7 +157,7 @@ async function check() {
 	let errors = 0;
 	let msgfmtMissing = false;
 	for ( const locale of selected ) {
-		const file = join( OUT_DIR, `${ locale }.po` );
+		const file = fileName( locale );
 		if ( ! existsSync( file ) ) {
 			continue;
 		}
@@ -213,7 +219,7 @@ async function check() {
 		// Only reviewed strings go up: re-uploading prefills and other people's
 		// suggestions would just add duplicate fuzzy entries on WordPress.org.
 		// Remove any stale import file so a failed check can't be uploaded.
-		const importFile = join( OUT_DIR, `${ locale }.import.po` );
+		const importFile = fileName( locale, '.import' );
 		rmSync( importFile, { force: true } );
 		if ( ready && ! localeErrors ) {
 			const reviewed = entries.filter( ( e ) => isTranslated( e ) && ! e.flags.includes( 'fuzzy' ) );
