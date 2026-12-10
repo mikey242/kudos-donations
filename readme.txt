@@ -134,6 +134,10 @@ For general information on how to use shortcodes, please visit [this page](https
 
 = 4.4.4 =
 * Fix admin table pages repeating or skipping items when sorting by a column with equal values
+* Match the menu icon to WordPress 7.2's outlined icons
+* Fix a deprecation warning on WordPress 7.2
+* Update WordPress packages
+* Tested with WordPress 7.2
 
 = 4.4.3 =
 * Replace Twig with plain PHP templates for emails and receipts. The `kudos_twig_template_paths` filter has been removed
