@@ -33,7 +33,6 @@ export const useAdminNotices = () => {
 						id: notice.id,
 						type: 'default',
 						isDismissible: notice.isDismissible,
-						__unstableHTML: true,
 					})
 				);
 			})
