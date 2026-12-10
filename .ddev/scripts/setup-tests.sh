@@ -6,15 +6,18 @@ set -euo pipefail
 WP_DIR=/var/www/html/wordpress
 TESTS_DIR="$WP_DIR/wp-tests-lib"
 WP_VERSION=$(wp core version --path="$WP_DIR")
+# wordpress-develop tags x.y releases as x.y.0 since 7.1.
+WP_TAG=$WP_VERSION
+[[ "$WP_TAG" =~ ^[0-9]+\.[0-9]+$ ]] && WP_TAG="$WP_TAG.0"
 
 if [ "$(cat "$TESTS_DIR/.version" 2>/dev/null)" != "$WP_VERSION" ]; then
 	echo "Installing WordPress $WP_VERSION test library..."
 	rm -rf "$TESTS_DIR"
 	mkdir -p "$TESTS_DIR"
-	curl -fsSL "https://github.com/WordPress/wordpress-develop/archive/refs/tags/${WP_VERSION}.tar.gz" \
+	curl -fsSL "https://github.com/WordPress/wordpress-develop/archive/refs/tags/${WP_TAG}.tar.gz" \
 		| tar -xz -C "$TESTS_DIR" --strip-components=3 \
-			"wordpress-develop-${WP_VERSION}/tests/phpunit/includes" \
-			"wordpress-develop-${WP_VERSION}/tests/phpunit/data"
+			"wordpress-develop-${WP_TAG}/tests/phpunit/includes" \
+			"wordpress-develop-${WP_TAG}/tests/phpunit/data"
 
 	cat > "$TESTS_DIR/wp-tests-config.php" <<'PHP'
 <?php
