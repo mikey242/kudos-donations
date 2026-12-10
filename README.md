@@ -1,3 +1,4 @@
+### Archived: project now moved to [https://code.iseard.media/michael/kudos-donations](https://code.iseard.media/michael/kudos-donations)
 <div align="center">
     <img alt="Kudos logo" src=".wordpress-org/icon-128x128.png" width="128">
     <h1>Kudos Donations</h1>
